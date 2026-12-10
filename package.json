@@ -1,0 +1,16 @@
+{
+  "name": "driftwatch",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Impact-aware breaking-change monitor for third-party APIs and SDKs.",
+  "packageManager": "pnpm@12.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm -r --parallel dev",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "license": "MIT"
+}
