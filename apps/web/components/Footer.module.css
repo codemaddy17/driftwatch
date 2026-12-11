@@ -1,0 +1,40 @@
+.footer {
+  padding-block: 3rem 3.5rem;
+}
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.line {
+  margin-top: 0.6rem;
+  max-width: 38ch;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.links {
+  display: flex;
+  gap: 1.75rem;
+  align-items: flex-start;
+  font-size: 0.95rem;
+}
+.links a {
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--ink);
+}
+.links a:hover {
+  color: var(--hazard);
+  border-color: var(--hazard);
+}
+.links span {
+  color: var(--ink-soft);
+}

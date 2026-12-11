@@ -1,0 +1,84 @@
+.section {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  border-top: 1.5px solid var(--ink);
+  background: var(--paper-deep);
+}
+.grid {
+  display: grid;
+  gap: 2.5rem 5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 720;
+  font-variation-settings: "wdth" 90;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+/* the plumb line: one continuous line, a ring on each step */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 3rem;
+  position: relative;
+  counter-reset: none;
+}
+.step {
+  position: relative;
+  padding-bottom: 2.25rem;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+/* line segment from this ring down to the next one; none after the last */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(-3rem + 0.95rem);
+  top: 1.8rem;
+  bottom: -0.1rem;
+  width: 2px;
+  background: var(--ink);
+}
+.mark {
+  position: absolute;
+  left: -3rem;
+  top: -0.1rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper-deep);
+  border: 2px solid var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.step:last-child .mark {
+  background: var(--hazard);
+  border-color: var(--hazard);
+  color: #fff;
+}
+.h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.body {
+  margin-top: 0.4rem;
+  max-width: 52ch;
+  color: var(--ink-soft);
+}
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .h2 {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+  }
+}

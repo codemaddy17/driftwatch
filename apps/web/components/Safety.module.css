@@ -1,0 +1,49 @@
+.section {
+  background: var(--ink);
+  color: var(--paper);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+.grid {
+  display: grid;
+  gap: 3rem 5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.h2 {
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+  font-variation-settings: "wdth" 88;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+.lede {
+  margin-top: 1.5rem;
+  max-width: 42ch;
+  color: var(--shoal);
+  font-size: 1.1rem;
+}
+.facts {
+  margin: 0;
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+}
+.facts dt {
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--hazard);
+}
+.facts dd {
+  margin: 0.4rem 0 0;
+  padding-left: calc(1rem + 3px);
+  max-width: 46ch;
+  color: rgba(228, 238, 233, 0.78);
+}
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: end;
+  }
+}
