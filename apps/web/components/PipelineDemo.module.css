@@ -166,6 +166,7 @@
   animation: markText 0.4s 2.25s ease forwards;
 }
 .found {
+  margin-top: auto;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--yellow);

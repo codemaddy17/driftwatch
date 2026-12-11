@@ -24,7 +24,7 @@
   padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
 }
 .title {
-  font-size: min(7.1vw, 6.2rem);
+  font-size: min(6.5vw, 5.9rem);
   line-height: 0.98;
   letter-spacing: -0.04em;
 }
