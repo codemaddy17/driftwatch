@@ -1,0 +1,84 @@
+.hero {
+  padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(4rem, 9vw, 8rem);
+}
+.grid {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.title {
+  font-size: clamp(2.4rem, 5vw, 4.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+  font-variation-settings: "wdth" 88;
+  max-width: 17ch;
+  text-wrap: balance;
+}
+.lede {
+  margin-top: 1.5rem;
+  max-width: 44ch;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+}
+.actions {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+  text-decoration: none;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  transition: background 0.15s, transform 0.15s;
+}
+.primary:hover {
+  background: var(--hazard);
+}
+.primary:active {
+  transform: translateY(1px);
+}
+.secondary {
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 1px;
+}
+.secondary:hover {
+  color: var(--hazard);
+  border-color: var(--hazard);
+}
+.status {
+  margin-top: 1.75rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+/* headline row: lede + actions sit beside the title on wide screens */
+.copy {
+  display: grid;
+  gap: 1.75rem 4rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lede {
+  margin-top: 0;
+}
+.actions {
+  margin-top: 1.75rem;
+}
+.demo {
+  margin-top: 0;
+}
+@media (min-width: 64rem) {
+  .copy {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: end;
+  }
+  .side {
+    padding-bottom: 0.6rem;
+  }
+}

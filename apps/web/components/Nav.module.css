@@ -1,0 +1,50 @@
+.nav {
+  position: relative;
+  z-index: 2;
+}
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-size: 0.95rem;
+}
+.links a {
+  text-decoration: none;
+  color: var(--ink-soft);
+  transition: color 0.15s;
+}
+.links a:hover {
+  color: var(--ink);
+}
+.links .gh {
+  color: var(--ink);
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+}
+.links .gh:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 40rem) {
+  .links a:not(.gh) {
+    display: none;
+  }
+}
