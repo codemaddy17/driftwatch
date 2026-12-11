@@ -1,0 +1,93 @@
+/* Driftwatch: nautical-chart palette.
+   Paper is the sea chart, ink is the print, magenta is the hazard mark
+   (the colour real charts use for dangers to navigation). */
+:root {
+  --paper: #e4eee9;
+  --paper-deep: #d3e3dc;
+  --shoal: #9ccfc3;
+  --fathom: #2f6f8f;
+  --ink: #0b2535;
+  --ink-soft: #3c5766;
+  --hazard: #d4206a;
+  --hazard-wash: #f6d3e1;
+  --code-bg: #0b2535;
+  --code-ink: #cfe3dc;
+  --code-dim: #6f8e9c;
+
+  --font-body: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-code: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --measure: 62ch;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --page: 76rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+pre {
+  font-family: var(--font-code);
+}
+
+:focus-visible {
+  outline: 2px solid var(--hazard);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--hazard);
+  color: #fff;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
