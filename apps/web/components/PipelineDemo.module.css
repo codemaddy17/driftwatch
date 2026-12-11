@@ -1,0 +1,336 @@
+/* ~5.5s sequence: changelog -> link -> your code -> link -> PR, then checks tick. */
+.figure {
+  margin: 0;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1.12fr) 2.75rem minmax(0, 1.12fr);
+  align-items: stretch;
+}
+
+.pane {
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem 1.25rem;
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  animation: enter 0.7s var(--ease) forwards;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.paper {
+  background: var(--milk);
+  color: var(--ink);
+}
+.dark {
+  background: var(--ink);
+  color: var(--milk);
+  box-shadow: 6px 6px 0 var(--yellow);
+  margin-block: -0.9rem 0.9rem;
+}
+.p1 { animation-delay: 0.2s; }
+.p2 { animation-delay: 1.7s; }
+.p3 { animation-delay: 3.2s; }
+
+.title {
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin: 0;
+}
+.src {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.file {
+  color: var(--lilac-dim);
+}
+.sub {
+  font-size: 0.85rem;
+  color: #5b5690;
+  margin-top: -0.4rem;
+}
+
+/* ---- pane 1 ---- */
+.diff {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+}
+.diff li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 4px;
+  position: relative;
+}
+.diff li > span {
+  width: 0.8rem;
+  flex: none;
+  font-weight: 700;
+}
+.gone code {
+  position: relative;
+}
+.gone {
+  animation: goneBg 0.5s 0.9s ease forwards;
+}
+.gone > span {
+  color: var(--red);
+}
+.gone code::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: strike 0.35s 1.05s ease forwards;
+}
+.badge {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--red);
+  color: var(--ink);
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* ---- connectors ---- */
+.link {
+  position: relative;
+  align-self: center;
+  height: 3px;
+}
+.l2 i {
+  animation-delay: 2.7s;
+}
+.link i {
+  position: absolute;
+  inset: 0;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: draw 0.55s 1.2s var(--ease) forwards;
+}
+.link i::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -4px;
+  border-left: 9px solid var(--yellow);
+  border-block: 5.5px solid transparent;
+}
+.l1 { align-self: start; margin-top: 7.1rem; }
+.l2 { align-self: start; margin-top: 7.1rem; }
+
+/* ---- pane 2 ---- */
+.lines {
+  list-style: none;
+  margin: 0 -1.2rem;
+  padding: 0;
+  font-size: 0.78rem;
+}
+.lines li {
+  display: flex;
+  height: 1.85rem;
+  align-items: center;
+  position: relative;
+  white-space: pre;
+}
+.ln {
+  width: 2.6rem;
+  flex: none;
+  text-align: right;
+  padding-right: 0.9rem;
+  color: var(--lilac-dim);
+}
+.hitLine {
+  animation: hitBg 0.4s 2.25s ease forwards;
+}
+.hitLine mark {
+  background: none;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 0.15rem;
+  margin: 0 -0.15rem;
+  animation: markText 0.4s 2.25s ease forwards;
+}
+.found {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--yellow);
+  opacity: 0;
+  animation: fadeUp 0.4s 2.5s ease forwards;
+}
+
+/* ---- pane 3 ---- */
+.prTitle {
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: -0.2rem;
+}
+.patch {
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.patch p {
+  padding: 0.4rem 0.6rem;
+  display: flex;
+  gap: 0.5rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.rm {
+  background: rgba(255, 100, 89, 0.22);
+}
+.add {
+  background: rgba(85, 232, 170, 0.35);
+}
+.rm span {
+  color: #c2281d;
+  font-weight: 700;
+}
+.add span {
+  color: #0a7a4d;
+  font-weight: 700;
+}
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #5b5690;
+  animation: ranText 0.01s var(--d) forwards;
+}
+.checks li::before {
+  content: "";
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid #b9b3ee;
+  box-sizing: border-box;
+  background: transparent center / 70% no-repeat;
+  animation: ranDot 0.01s var(--d) forwards, spin 0.8s calc(var(--d) - 0.4s) linear 1;
+}
+.wait {
+  margin-top: auto;
+  font-size: 0.82rem;
+  color: #5b5690;
+  opacity: 0;
+  animation: fadeUp 0.4s 5.2s ease forwards;
+}
+
+.caption {
+  margin-top: 1.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--lilac);
+}
+.replay {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 0;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+.replay:hover {
+  transform: rotate(-3deg) scale(1.05);
+}
+
+@keyframes enter {
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw {
+  to { transform: scaleX(1); }
+}
+@keyframes strike {
+  to { transform: scaleX(1); }
+}
+@keyframes goneBg {
+  to { background: rgba(255, 100, 89, 0.22); }
+}
+@keyframes hitBg {
+  to { background: rgba(255, 225, 77, 0.16); box-shadow: inset 3px 0 0 var(--yellow); }
+}
+@keyframes markText {
+  to { background: var(--yellow); color: var(--ink); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ranText {
+  to { color: var(--ink); }
+}
+@keyframes ranDot {
+  to {
+    background-color: var(--mint);
+    border-color: var(--mint);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.4 2.4 4.6-5' fill='none' stroke='%23110e38' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 62rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .dark {
+    margin-block: 0;
+  }
+  .link {
+    width: 3px;
+    height: 2.25rem;
+    margin: 0 0 0 2rem !important;
+    align-self: auto;
+  }
+  .link i {
+    transform: scaleY(0);
+    transform-origin: top;
+    animation-name: drawY;
+  }
+  .link i::after {
+    right: auto;
+    top: auto;
+    bottom: -2px;
+    left: -4px;
+    border-left: 5.5px solid transparent;
+    border-right: 5.5px solid transparent;
+    border-top: 9px solid var(--yellow);
+    border-bottom: 0;
+  }
+  @keyframes drawY {
+    to { transform: scaleY(1); }
+  }
+}

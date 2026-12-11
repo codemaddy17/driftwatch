@@ -1,25 +1,24 @@
-/* Driftwatch: nautical-chart palette.
-   Paper is the sea chart, ink is the print, magenta is the hazard mark
-   (the colour real charts use for dangers to navigation). */
+/* Driftwatch. Ultramarine ground, milk paper, violet ink, highlighter yellow.
+   Yellow is the marker: it only ever lands on something that touches your code.
+   Red and mint are reserved for removed and added lines. */
 :root {
-  --paper: #e4eee9;
-  --paper-deep: #d3e3dc;
-  --shoal: #9ccfc3;
-  --fathom: #2f6f8f;
-  --ink: #0b2535;
-  --ink-soft: #3c5766;
-  --hazard: #d4206a;
-  --hazard-wash: #f6d3e1;
-  --code-bg: #0b2535;
-  --code-ink: #cfe3dc;
-  --code-dim: #6f8e9c;
+  --blue: #2c26e8;
+  --blue-deep: #1b15b5;
+  --ink: #110e38;
+  --milk: #f2efff;
+  --lilac: #d6d1ff;
+  --lilac-dim: #9c96e6;
+  --yellow: #ffe14d;
+  --red: #ff6459;
+  --mint: #55e8aa;
 
+  --font-head: var(--font-display), "Arial Black", sans-serif;
   --font-body: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   --font-code: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --measure: 62ch;
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --page: 76rem;
+  --page: 78rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 *,
@@ -31,25 +30,35 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  background: var(--ink);
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--milk);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.55;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 h1,
 h2,
 h3,
-p {
+p,
+dl,
+dd {
   margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  text-wrap: balance;
 }
 
 a {
@@ -62,14 +71,14 @@ pre {
 }
 
 :focus-visible {
-  outline: 2px solid var(--hazard);
+  outline: 3px solid var(--yellow);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 ::selection {
-  background: var(--hazard);
-  color: #fff;
+  background: var(--yellow);
+  color: var(--ink);
 }
 
 .wrap {
@@ -88,6 +97,8 @@ pre {
   *::after {
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
   }
 }

@@ -1,9 +1,9 @@
-/** Driftwatch mark: a depth sounding, a ring on a plumb line. */
-export function Mark({ size = 22 }: { size?: number }) {
+/** Driftwatch mark: a highlighted line with a probe ring on it. */
+export function Mark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="9" r="5.5" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 14.5V23" stroke="#d4206a" strokeWidth="2" strokeLinecap="round" />
+      <rect x="1" y="9" width="22" height="6" rx="3" fill="#ffe14d" />
+      <circle cx="16" cy="12" r="4.2" fill="#110e38" stroke="#f2efff" strokeWidth="1.8" />
     </svg>
   );
 }
