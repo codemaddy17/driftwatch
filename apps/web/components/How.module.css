@@ -1,0 +1,100 @@
+.section {
+  background: var(--ink);
+  color: var(--milk);
+  padding-block: clamp(4rem, 9vw, 8rem);
+}
+.grid {
+  display: grid;
+  gap: 3rem 5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.h2 {
+  font-size: clamp(1.9rem, 3.7vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  max-width: 13ch;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 5.25rem;
+  position: relative;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+}
+/* the plumb line: dim track, yellow fill that follows the scroll */
+.steps::before,
+.steps::after {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 3px;
+  border-radius: 2px;
+}
+.steps::before {
+  background: rgba(242, 239, 255, 0.16);
+}
+.steps::after {
+  background: var(--yellow);
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+}
+.step {
+  position: relative;
+  display: block;
+  opacity: 0.32;
+  transform: translateX(0.75rem);
+  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease);
+}
+.step[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+.num {
+  position: absolute;
+  left: -5.25rem;
+  top: -0.1rem;
+  width: 3.1rem;
+  height: 3.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid rgba(242, 239, 255, 0.25);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.15rem;
+  transition: background 0.4s, border-color 0.4s, color 0.4s, transform 0.5s var(--ease);
+}
+.step[data-on="true"] .num {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+.h3 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+.body {
+  margin-top: 0.6rem;
+  max-width: 50ch;
+  color: var(--lilac);
+  font-size: 1.1rem;
+}
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .h2 {
+    position: sticky;
+    top: 3rem;
+    align-self: start;
+  }
+}
