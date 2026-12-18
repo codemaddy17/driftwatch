@@ -23,6 +23,13 @@ describe("scan: stripe-basic", () => {
       "src/billing.ts:12 call CustomerResource.create",
       "src/billing.ts:12 param CustomerCreateParams.email",
       "src/billing.ts:12 param CustomerCreateParams.name",
+      // Resources under a sub-package are qualified by it, so the three `Session` types stay distinct.
+      "src/checkout.ts:7 call Checkout.SessionResource.create",
+      "src/checkout.ts:7 param Checkout.SessionCreateParams.mode",
+      "src/checkout.ts:7 param Checkout.SessionCreateParams.line_items",
+      "src/checkout.ts:7 param Checkout.SessionCreateParams.LineItem.price",
+      "src/checkout.ts:8 field Checkout.Session.url",
+      "src/checkout.ts:12 field BillingPortal.Session.url",
       "src/webhooks.ts:4 field Coupon.amount_off",
       "src/webhooks.ts:8 field Customer.default_source",
     ]);

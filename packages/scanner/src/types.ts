@@ -2,6 +2,11 @@
 export interface Provider {
   id: string;
   packages: readonly string[];
+  /**
+   * Namespaces implied by where a declaration file sits inside the package, for SDKs that
+   * reuse a type name across sub-packages. Given a path relative to the package root.
+   */
+  namespaceOf?: (pathInPackage: string) => readonly string[];
 }
 
 /**
