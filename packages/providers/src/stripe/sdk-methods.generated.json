@@ -1,0 +1,3924 @@
+{
+ "sdkVersion": "23.3.0",
+ "specTag": "v2602",
+ "methods": [
+  {
+   "symbol": "AccountLinkResource.create",
+   "verb": "POST",
+   "path": "/v1/account_links",
+   "params": "AccountLinkCreateParams"
+  },
+  {
+   "symbol": "AccountResource.create",
+   "verb": "POST",
+   "path": "/v1/accounts",
+   "params": "AccountCreateParams"
+  },
+  {
+   "symbol": "AccountResource.createExternalAccount",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/external_accounts",
+   "params": "AccountCreateExternalAccountParams"
+  },
+  {
+   "symbol": "AccountResource.createLoginLink",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/login_links",
+   "params": "AccountCreateLoginLinkParams"
+  },
+  {
+   "symbol": "AccountResource.createPerson",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/persons",
+   "params": "AccountCreatePersonParams"
+  },
+  {
+   "symbol": "AccountResource.del",
+   "verb": "DELETE",
+   "path": "/v1/accounts/{}",
+   "params": null
+  },
+  {
+   "symbol": "AccountResource.deleteExternalAccount",
+   "verb": "DELETE",
+   "path": "/v1/accounts/{}/external_accounts/{}",
+   "params": null
+  },
+  {
+   "symbol": "AccountResource.deletePerson",
+   "verb": "DELETE",
+   "path": "/v1/accounts/{}/persons/{}",
+   "params": null
+  },
+  {
+   "symbol": "AccountResource.list",
+   "verb": "GET",
+   "path": "/v1/accounts",
+   "params": "AccountListParams"
+  },
+  {
+   "symbol": "AccountResource.listCapabilities",
+   "verb": "GET",
+   "path": "/v1/accounts/{}/capabilities",
+   "params": "AccountListCapabilitiesParams"
+  },
+  {
+   "symbol": "AccountResource.listExternalAccounts",
+   "verb": "GET",
+   "path": "/v1/accounts/{}/external_accounts",
+   "params": "AccountListExternalAccountsParams"
+  },
+  {
+   "symbol": "AccountResource.listPersons",
+   "verb": "GET",
+   "path": "/v1/accounts/{}/persons",
+   "params": "AccountListPersonsParams"
+  },
+  {
+   "symbol": "AccountResource.reject",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/reject",
+   "params": "AccountRejectParams"
+  },
+  {
+   "symbol": "AccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/accounts/{}",
+   "params": "AccountRetrieveParams"
+  },
+  {
+   "symbol": "AccountResource.retrieveCapability",
+   "verb": "GET",
+   "path": "/v1/accounts/{}/capabilities/{}",
+   "params": "AccountRetrieveCapabilityParams"
+  },
+  {
+   "symbol": "AccountResource.retrieveCurrent",
+   "verb": "GET",
+   "path": "/v1/account",
+   "params": "AccountRetrieveCurrentParams"
+  },
+  {
+   "symbol": "AccountResource.retrieveExternalAccount",
+   "verb": "GET",
+   "path": "/v1/accounts/{}/external_accounts/{}",
+   "params": "AccountRetrieveExternalAccountParams"
+  },
+  {
+   "symbol": "AccountResource.retrievePerson",
+   "verb": "GET",
+   "path": "/v1/accounts/{}/persons/{}",
+   "params": "AccountRetrievePersonParams"
+  },
+  {
+   "symbol": "AccountResource.unreject",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/unreject",
+   "params": "AccountUnrejectParams"
+  },
+  {
+   "symbol": "AccountResource.update",
+   "verb": "POST",
+   "path": "/v1/accounts/{}",
+   "params": "AccountUpdateParams"
+  },
+  {
+   "symbol": "AccountResource.updateCapability",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/capabilities/{}",
+   "params": "AccountUpdateCapabilityParams"
+  },
+  {
+   "symbol": "AccountResource.updateExternalAccount",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/external_accounts/{}",
+   "params": "AccountUpdateExternalAccountParams"
+  },
+  {
+   "symbol": "AccountResource.updatePerson",
+   "verb": "POST",
+   "path": "/v1/accounts/{}/persons/{}",
+   "params": "AccountUpdatePersonParams"
+  },
+  {
+   "symbol": "AccountSessionResource.create",
+   "verb": "POST",
+   "path": "/v1/account_sessions",
+   "params": "AccountSessionCreateParams"
+  },
+  {
+   "symbol": "ApplePayDomainResource.create",
+   "verb": "POST",
+   "path": "/v1/apple_pay/domains",
+   "params": "ApplePayDomainCreateParams"
+  },
+  {
+   "symbol": "ApplePayDomainResource.del",
+   "verb": "DELETE",
+   "path": "/v1/apple_pay/domains/{}",
+   "params": null
+  },
+  {
+   "symbol": "ApplePayDomainResource.list",
+   "verb": "GET",
+   "path": "/v1/apple_pay/domains",
+   "params": "ApplePayDomainListParams"
+  },
+  {
+   "symbol": "ApplePayDomainResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/apple_pay/domains/{}",
+   "params": "ApplePayDomainRetrieveParams"
+  },
+  {
+   "symbol": "ApplicationFeeResource.createRefund",
+   "verb": "POST",
+   "path": "/v1/application_fees/{}/refunds",
+   "params": "ApplicationFeeCreateRefundParams"
+  },
+  {
+   "symbol": "ApplicationFeeResource.list",
+   "verb": "GET",
+   "path": "/v1/application_fees",
+   "params": "ApplicationFeeListParams"
+  },
+  {
+   "symbol": "ApplicationFeeResource.listRefunds",
+   "verb": "GET",
+   "path": "/v1/application_fees/{}/refunds",
+   "params": "ApplicationFeeListRefundsParams"
+  },
+  {
+   "symbol": "ApplicationFeeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/application_fees/{}",
+   "params": "ApplicationFeeRetrieveParams"
+  },
+  {
+   "symbol": "ApplicationFeeResource.retrieveRefund",
+   "verb": "GET",
+   "path": "/v1/application_fees/{}/refunds/{}",
+   "params": "ApplicationFeeRetrieveRefundParams"
+  },
+  {
+   "symbol": "ApplicationFeeResource.updateRefund",
+   "verb": "POST",
+   "path": "/v1/application_fees/{}/refunds/{}",
+   "params": "ApplicationFeeUpdateRefundParams"
+  },
+  {
+   "symbol": "Apps.InstallResource.create",
+   "verb": "POST",
+   "path": "/v1/apps/installs",
+   "params": "Apps.InstallCreateParams"
+  },
+  {
+   "symbol": "Apps.InstallResource.list",
+   "verb": "GET",
+   "path": "/v1/apps/installs",
+   "params": "Apps.InstallListParams"
+  },
+  {
+   "symbol": "Apps.InstallResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/apps/installs/{}",
+   "params": "Apps.InstallRetrieveParams"
+  },
+  {
+   "symbol": "Apps.InstallResource.uninstall",
+   "verb": "POST",
+   "path": "/v1/apps/installs/{}/uninstall",
+   "params": "Apps.InstallUninstallParams"
+  },
+  {
+   "symbol": "Apps.InstallResource.update",
+   "verb": "POST",
+   "path": "/v1/apps/installs/{}",
+   "params": "Apps.InstallUpdateParams"
+  },
+  {
+   "symbol": "Apps.SecretResource.create",
+   "verb": "POST",
+   "path": "/v1/apps/secrets",
+   "params": "Apps.SecretCreateParams"
+  },
+  {
+   "symbol": "Apps.SecretResource.deleteWhere",
+   "verb": "POST",
+   "path": "/v1/apps/secrets/delete",
+   "params": "Apps.SecretDeleteWhereParams"
+  },
+  {
+   "symbol": "Apps.SecretResource.find",
+   "verb": "GET",
+   "path": "/v1/apps/secrets/find",
+   "params": "Apps.SecretFindParams"
+  },
+  {
+   "symbol": "Apps.SecretResource.list",
+   "verb": "GET",
+   "path": "/v1/apps/secrets",
+   "params": "Apps.SecretListParams"
+  },
+  {
+   "symbol": "BalanceResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/balance",
+   "params": "BalanceRetrieveParams"
+  },
+  {
+   "symbol": "BalanceSettingResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/balance_settings",
+   "params": "BalanceSettingsRetrieveParams"
+  },
+  {
+   "symbol": "BalanceSettingResource.update",
+   "verb": "POST",
+   "path": "/v1/balance_settings",
+   "params": "BalanceSettingsUpdateParams"
+  },
+  {
+   "symbol": "BalanceTransactionResource.list",
+   "verb": "GET",
+   "path": "/v1/balance_transactions",
+   "params": "BalanceTransactionListParams"
+  },
+  {
+   "symbol": "BalanceTransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/balance_transactions/{}",
+   "params": "BalanceTransactionRetrieveParams"
+  },
+  {
+   "symbol": "Billing.AlertResource.activate",
+   "verb": "POST",
+   "path": "/v1/billing/alerts/{}/activate",
+   "params": "Billing.AlertActivateParams"
+  },
+  {
+   "symbol": "Billing.AlertResource.archive",
+   "verb": "POST",
+   "path": "/v1/billing/alerts/{}/archive",
+   "params": "Billing.AlertArchiveParams"
+  },
+  {
+   "symbol": "Billing.AlertResource.create",
+   "verb": "POST",
+   "path": "/v1/billing/alerts",
+   "params": "Billing.AlertCreateParams"
+  },
+  {
+   "symbol": "Billing.AlertResource.deactivate",
+   "verb": "POST",
+   "path": "/v1/billing/alerts/{}/deactivate",
+   "params": "Billing.AlertDeactivateParams"
+  },
+  {
+   "symbol": "Billing.AlertResource.list",
+   "verb": "GET",
+   "path": "/v1/billing/alerts",
+   "params": "Billing.AlertListParams"
+  },
+  {
+   "symbol": "Billing.AlertResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing/alerts/{}",
+   "params": "Billing.AlertRetrieveParams"
+  },
+  {
+   "symbol": "Billing.CreditBalanceSummaryResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing/credit_balance_summary",
+   "params": "Billing.CreditBalanceSummaryRetrieveParams"
+  },
+  {
+   "symbol": "Billing.CreditBalanceTransactionResource.list",
+   "verb": "GET",
+   "path": "/v1/billing/credit_balance_transactions",
+   "params": "Billing.CreditBalanceTransactionListParams"
+  },
+  {
+   "symbol": "Billing.CreditBalanceTransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing/credit_balance_transactions/{}",
+   "params": "Billing.CreditBalanceTransactionRetrieveParams"
+  },
+  {
+   "symbol": "Billing.CreditGrantResource.create",
+   "verb": "POST",
+   "path": "/v1/billing/credit_grants",
+   "params": "Billing.CreditGrantCreateParams"
+  },
+  {
+   "symbol": "Billing.CreditGrantResource.expire",
+   "verb": "POST",
+   "path": "/v1/billing/credit_grants/{}/expire",
+   "params": "Billing.CreditGrantExpireParams"
+  },
+  {
+   "symbol": "Billing.CreditGrantResource.list",
+   "verb": "GET",
+   "path": "/v1/billing/credit_grants",
+   "params": "Billing.CreditGrantListParams"
+  },
+  {
+   "symbol": "Billing.CreditGrantResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing/credit_grants/{}",
+   "params": "Billing.CreditGrantRetrieveParams"
+  },
+  {
+   "symbol": "Billing.CreditGrantResource.update",
+   "verb": "POST",
+   "path": "/v1/billing/credit_grants/{}",
+   "params": "Billing.CreditGrantUpdateParams"
+  },
+  {
+   "symbol": "Billing.CreditGrantResource.voidGrant",
+   "verb": "POST",
+   "path": "/v1/billing/credit_grants/{}/void",
+   "params": "Billing.CreditGrantVoidGrantParams"
+  },
+  {
+   "symbol": "Billing.FeedbackOptionResource.create",
+   "verb": "POST",
+   "path": "/v1/billing/feedback_options",
+   "params": "Billing.FeedbackOptionCreateParams"
+  },
+  {
+   "symbol": "Billing.FeedbackOptionResource.deactivate",
+   "verb": "POST",
+   "path": "/v1/billing/feedback_options/{}/deactivate",
+   "params": "Billing.FeedbackOptionDeactivateParams"
+  },
+  {
+   "symbol": "Billing.FeedbackOptionResource.list",
+   "verb": "GET",
+   "path": "/v1/billing/feedback_options",
+   "params": "Billing.FeedbackOptionListParams"
+  },
+  {
+   "symbol": "Billing.FeedbackOptionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing/feedback_options/{}",
+   "params": "Billing.FeedbackOptionRetrieveParams"
+  },
+  {
+   "symbol": "Billing.FeedbackOptionResource.update",
+   "verb": "POST",
+   "path": "/v1/billing/feedback_options/{}",
+   "params": "Billing.FeedbackOptionUpdateParams"
+  },
+  {
+   "symbol": "Billing.MeterEventAdjustmentResource.create",
+   "verb": "POST",
+   "path": "/v1/billing/meter_event_adjustments",
+   "params": "Billing.MeterEventAdjustmentCreateParams"
+  },
+  {
+   "symbol": "Billing.MeterEventResource.create",
+   "verb": "POST",
+   "path": "/v1/billing/meter_events",
+   "params": "Billing.MeterEventCreateParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.create",
+   "verb": "POST",
+   "path": "/v1/billing/meters",
+   "params": "Billing.MeterCreateParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.deactivate",
+   "verb": "POST",
+   "path": "/v1/billing/meters/{}/deactivate",
+   "params": "Billing.MeterDeactivateParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.list",
+   "verb": "GET",
+   "path": "/v1/billing/meters",
+   "params": "Billing.MeterListParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.listEventSummaries",
+   "verb": "GET",
+   "path": "/v1/billing/meters/{}/event_summaries",
+   "params": "Billing.MeterListEventSummariesParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.reactivate",
+   "verb": "POST",
+   "path": "/v1/billing/meters/{}/reactivate",
+   "params": "Billing.MeterReactivateParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing/meters/{}",
+   "params": "Billing.MeterRetrieveParams"
+  },
+  {
+   "symbol": "Billing.MeterResource.update",
+   "verb": "POST",
+   "path": "/v1/billing/meters/{}",
+   "params": "Billing.MeterUpdateParams"
+  },
+  {
+   "symbol": "BillingPortal.ConfigurationResource.create",
+   "verb": "POST",
+   "path": "/v1/billing_portal/configurations",
+   "params": "BillingPortal.ConfigurationCreateParams"
+  },
+  {
+   "symbol": "BillingPortal.ConfigurationResource.list",
+   "verb": "GET",
+   "path": "/v1/billing_portal/configurations",
+   "params": "BillingPortal.ConfigurationListParams"
+  },
+  {
+   "symbol": "BillingPortal.ConfigurationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/billing_portal/configurations/{}",
+   "params": "BillingPortal.ConfigurationRetrieveParams"
+  },
+  {
+   "symbol": "BillingPortal.ConfigurationResource.update",
+   "verb": "POST",
+   "path": "/v1/billing_portal/configurations/{}",
+   "params": "BillingPortal.ConfigurationUpdateParams"
+  },
+  {
+   "symbol": "BillingPortal.SessionResource.create",
+   "verb": "POST",
+   "path": "/v1/billing_portal/sessions",
+   "params": "BillingPortal.SessionCreateParams"
+  },
+  {
+   "symbol": "ChargeResource.capture",
+   "verb": "POST",
+   "path": "/v1/charges/{}/capture",
+   "params": "ChargeCaptureParams"
+  },
+  {
+   "symbol": "ChargeResource.create",
+   "verb": "POST",
+   "path": "/v1/charges",
+   "params": "ChargeCreateParams"
+  },
+  {
+   "symbol": "ChargeResource.list",
+   "verb": "GET",
+   "path": "/v1/charges",
+   "params": "ChargeListParams"
+  },
+  {
+   "symbol": "ChargeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/charges/{}",
+   "params": "ChargeRetrieveParams"
+  },
+  {
+   "symbol": "ChargeResource.search",
+   "verb": "GET",
+   "path": "/v1/charges/search",
+   "params": "ChargeSearchParams"
+  },
+  {
+   "symbol": "ChargeResource.update",
+   "verb": "POST",
+   "path": "/v1/charges/{}",
+   "params": "ChargeUpdateParams"
+  },
+  {
+   "symbol": "Checkout.SessionResource.create",
+   "verb": "POST",
+   "path": "/v1/checkout/sessions",
+   "params": "Checkout.SessionCreateParams"
+  },
+  {
+   "symbol": "Checkout.SessionResource.expire",
+   "verb": "POST",
+   "path": "/v1/checkout/sessions/{}/expire",
+   "params": "Checkout.SessionExpireParams"
+  },
+  {
+   "symbol": "Checkout.SessionResource.list",
+   "verb": "GET",
+   "path": "/v1/checkout/sessions",
+   "params": "Checkout.SessionListParams"
+  },
+  {
+   "symbol": "Checkout.SessionResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/checkout/sessions/{}/line_items",
+   "params": "Checkout.SessionListLineItemsParams"
+  },
+  {
+   "symbol": "Checkout.SessionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/checkout/sessions/{}",
+   "params": "Checkout.SessionRetrieveParams"
+  },
+  {
+   "symbol": "Checkout.SessionResource.update",
+   "verb": "POST",
+   "path": "/v1/checkout/sessions/{}",
+   "params": "Checkout.SessionUpdateParams"
+  },
+  {
+   "symbol": "Climate.OrderResource.cancel",
+   "verb": "POST",
+   "path": "/v1/climate/orders/{}/cancel",
+   "params": "Climate.OrderCancelParams"
+  },
+  {
+   "symbol": "Climate.OrderResource.create",
+   "verb": "POST",
+   "path": "/v1/climate/orders",
+   "params": "Climate.OrderCreateParams"
+  },
+  {
+   "symbol": "Climate.OrderResource.list",
+   "verb": "GET",
+   "path": "/v1/climate/orders",
+   "params": "Climate.OrderListParams"
+  },
+  {
+   "symbol": "Climate.OrderResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/climate/orders/{}",
+   "params": "Climate.OrderRetrieveParams"
+  },
+  {
+   "symbol": "Climate.OrderResource.update",
+   "verb": "POST",
+   "path": "/v1/climate/orders/{}",
+   "params": "Climate.OrderUpdateParams"
+  },
+  {
+   "symbol": "Climate.ProductResource.list",
+   "verb": "GET",
+   "path": "/v1/climate/products",
+   "params": "Climate.ProductListParams"
+  },
+  {
+   "symbol": "Climate.ProductResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/climate/products/{}",
+   "params": "Climate.ProductRetrieveParams"
+  },
+  {
+   "symbol": "Climate.SupplierResource.list",
+   "verb": "GET",
+   "path": "/v1/climate/suppliers",
+   "params": "Climate.SupplierListParams"
+  },
+  {
+   "symbol": "Climate.SupplierResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/climate/suppliers/{}",
+   "params": "Climate.SupplierRetrieveParams"
+  },
+  {
+   "symbol": "ConfirmationTokenResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/confirmation_tokens/{}",
+   "params": "ConfirmationTokenRetrieveParams"
+  },
+  {
+   "symbol": "CountrySpecResource.list",
+   "verb": "GET",
+   "path": "/v1/country_specs",
+   "params": "CountrySpecListParams"
+  },
+  {
+   "symbol": "CountrySpecResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/country_specs/{}",
+   "params": "CountrySpecRetrieveParams"
+  },
+  {
+   "symbol": "CouponResource.create",
+   "verb": "POST",
+   "path": "/v1/coupons",
+   "params": "CouponCreateParams"
+  },
+  {
+   "symbol": "CouponResource.del",
+   "verb": "DELETE",
+   "path": "/v1/coupons/{}",
+   "params": null
+  },
+  {
+   "symbol": "CouponResource.list",
+   "verb": "GET",
+   "path": "/v1/coupons",
+   "params": "CouponListParams"
+  },
+  {
+   "symbol": "CouponResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/coupons/{}",
+   "params": "CouponRetrieveParams"
+  },
+  {
+   "symbol": "CouponResource.update",
+   "verb": "POST",
+   "path": "/v1/coupons/{}",
+   "params": "CouponUpdateParams"
+  },
+  {
+   "symbol": "CreditNoteResource.create",
+   "verb": "POST",
+   "path": "/v1/credit_notes",
+   "params": "CreditNoteCreateParams"
+  },
+  {
+   "symbol": "CreditNoteResource.list",
+   "verb": "GET",
+   "path": "/v1/credit_notes",
+   "params": "CreditNoteListParams"
+  },
+  {
+   "symbol": "CreditNoteResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/credit_notes/{}/lines",
+   "params": "CreditNoteListLineItemsParams"
+  },
+  {
+   "symbol": "CreditNoteResource.listPreviewLineItems",
+   "verb": "GET",
+   "path": "/v1/credit_notes/preview/lines",
+   "params": "CreditNoteListPreviewLineItemsParams"
+  },
+  {
+   "symbol": "CreditNoteResource.preview",
+   "verb": "GET",
+   "path": "/v1/credit_notes/preview",
+   "params": "CreditNotePreviewParams"
+  },
+  {
+   "symbol": "CreditNoteResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/credit_notes/{}",
+   "params": "CreditNoteRetrieveParams"
+  },
+  {
+   "symbol": "CreditNoteResource.update",
+   "verb": "POST",
+   "path": "/v1/credit_notes/{}",
+   "params": "CreditNoteUpdateParams"
+  },
+  {
+   "symbol": "CreditNoteResource.voidCreditNote",
+   "verb": "POST",
+   "path": "/v1/credit_notes/{}/void",
+   "params": "CreditNoteVoidCreditNoteParams"
+  },
+  {
+   "symbol": "CustomerResource.create",
+   "verb": "POST",
+   "path": "/v1/customers",
+   "params": "CustomerCreateParams"
+  },
+  {
+   "symbol": "CustomerResource.createBalanceTransaction",
+   "verb": "POST",
+   "path": "/v1/customers/{}/balance_transactions",
+   "params": "CustomerCreateBalanceTransactionParams"
+  },
+  {
+   "symbol": "CustomerResource.createFundingInstructions",
+   "verb": "POST",
+   "path": "/v1/customers/{}/funding_instructions",
+   "params": "CustomerCreateFundingInstructionsParams"
+  },
+  {
+   "symbol": "CustomerResource.createSource",
+   "verb": "POST",
+   "path": "/v1/customers/{}/sources",
+   "params": "CustomerCreateSourceParams"
+  },
+  {
+   "symbol": "CustomerResource.createTaxId",
+   "verb": "POST",
+   "path": "/v1/customers/{}/tax_ids",
+   "params": "CustomerCreateTaxIdParams"
+  },
+  {
+   "symbol": "CustomerResource.del",
+   "verb": "DELETE",
+   "path": "/v1/customers/{}",
+   "params": null
+  },
+  {
+   "symbol": "CustomerResource.deleteDiscount",
+   "verb": "DELETE",
+   "path": "/v1/customers/{}/discount",
+   "params": null
+  },
+  {
+   "symbol": "CustomerResource.deleteSource",
+   "verb": "DELETE",
+   "path": "/v1/customers/{}/sources/{}",
+   "params": "CustomerDeleteSourceParams"
+  },
+  {
+   "symbol": "CustomerResource.deleteTaxId",
+   "verb": "DELETE",
+   "path": "/v1/customers/{}/tax_ids/{}",
+   "params": null
+  },
+  {
+   "symbol": "CustomerResource.list",
+   "verb": "GET",
+   "path": "/v1/customers",
+   "params": "CustomerListParams"
+  },
+  {
+   "symbol": "CustomerResource.listBalanceTransactions",
+   "verb": "GET",
+   "path": "/v1/customers/{}/balance_transactions",
+   "params": "CustomerListBalanceTransactionsParams"
+  },
+  {
+   "symbol": "CustomerResource.listCashBalanceTransactions",
+   "verb": "GET",
+   "path": "/v1/customers/{}/cash_balance_transactions",
+   "params": "CustomerListCashBalanceTransactionsParams"
+  },
+  {
+   "symbol": "CustomerResource.listPaymentMethods",
+   "verb": "GET",
+   "path": "/v1/customers/{}/payment_methods",
+   "params": "CustomerListPaymentMethodsParams"
+  },
+  {
+   "symbol": "CustomerResource.listSources",
+   "verb": "GET",
+   "path": "/v1/customers/{}/sources",
+   "params": "CustomerListSourcesParams"
+  },
+  {
+   "symbol": "CustomerResource.listTaxIds",
+   "verb": "GET",
+   "path": "/v1/customers/{}/tax_ids",
+   "params": "CustomerListTaxIdsParams"
+  },
+  {
+   "symbol": "CustomerResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/customers/{}",
+   "params": "CustomerRetrieveParams"
+  },
+  {
+   "symbol": "CustomerResource.retrieveBalanceTransaction",
+   "verb": "GET",
+   "path": "/v1/customers/{}/balance_transactions/{}",
+   "params": "CustomerRetrieveBalanceTransactionParams"
+  },
+  {
+   "symbol": "CustomerResource.retrieveCashBalance",
+   "verb": "GET",
+   "path": "/v1/customers/{}/cash_balance",
+   "params": "CustomerRetrieveCashBalanceParams"
+  },
+  {
+   "symbol": "CustomerResource.retrieveCashBalanceTransaction",
+   "verb": "GET",
+   "path": "/v1/customers/{}/cash_balance_transactions/{}",
+   "params": "CustomerRetrieveCashBalanceTransactionParams"
+  },
+  {
+   "symbol": "CustomerResource.retrievePaymentMethod",
+   "verb": "GET",
+   "path": "/v1/customers/{}/payment_methods/{}",
+   "params": "CustomerRetrievePaymentMethodParams"
+  },
+  {
+   "symbol": "CustomerResource.retrieveSource",
+   "verb": "GET",
+   "path": "/v1/customers/{}/sources/{}",
+   "params": "CustomerRetrieveSourceParams"
+  },
+  {
+   "symbol": "CustomerResource.retrieveTaxId",
+   "verb": "GET",
+   "path": "/v1/customers/{}/tax_ids/{}",
+   "params": "CustomerRetrieveTaxIdParams"
+  },
+  {
+   "symbol": "CustomerResource.search",
+   "verb": "GET",
+   "path": "/v1/customers/search",
+   "params": "CustomerSearchParams"
+  },
+  {
+   "symbol": "CustomerResource.update",
+   "verb": "POST",
+   "path": "/v1/customers/{}",
+   "params": "CustomerUpdateParams"
+  },
+  {
+   "symbol": "CustomerResource.updateBalanceTransaction",
+   "verb": "POST",
+   "path": "/v1/customers/{}/balance_transactions/{}",
+   "params": "CustomerUpdateBalanceTransactionParams"
+  },
+  {
+   "symbol": "CustomerResource.updateCashBalance",
+   "verb": "POST",
+   "path": "/v1/customers/{}/cash_balance",
+   "params": "CustomerUpdateCashBalanceParams"
+  },
+  {
+   "symbol": "CustomerResource.updateSource",
+   "verb": "POST",
+   "path": "/v1/customers/{}/sources/{}",
+   "params": "CustomerUpdateSourceParams"
+  },
+  {
+   "symbol": "CustomerResource.verifySource",
+   "verb": "POST",
+   "path": "/v1/customers/{}/sources/{}/verify",
+   "params": "CustomerVerifySourceParams"
+  },
+  {
+   "symbol": "CustomerSessionResource.create",
+   "verb": "POST",
+   "path": "/v1/customer_sessions",
+   "params": "CustomerSessionCreateParams"
+  },
+  {
+   "symbol": "DisputeResource.close",
+   "verb": "POST",
+   "path": "/v1/disputes/{}/close",
+   "params": "DisputeCloseParams"
+  },
+  {
+   "symbol": "DisputeResource.list",
+   "verb": "GET",
+   "path": "/v1/disputes",
+   "params": "DisputeListParams"
+  },
+  {
+   "symbol": "DisputeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/disputes/{}",
+   "params": "DisputeRetrieveParams"
+  },
+  {
+   "symbol": "DisputeResource.update",
+   "verb": "POST",
+   "path": "/v1/disputes/{}",
+   "params": "DisputeUpdateParams"
+  },
+  {
+   "symbol": "Entitlements.ActiveEntitlementResource.list",
+   "verb": "GET",
+   "path": "/v1/entitlements/active_entitlements",
+   "params": "Entitlements.ActiveEntitlementListParams"
+  },
+  {
+   "symbol": "Entitlements.ActiveEntitlementResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/entitlements/active_entitlements/{}",
+   "params": "Entitlements.ActiveEntitlementRetrieveParams"
+  },
+  {
+   "symbol": "Entitlements.FeatureResource.create",
+   "verb": "POST",
+   "path": "/v1/entitlements/features",
+   "params": "Entitlements.FeatureCreateParams"
+  },
+  {
+   "symbol": "Entitlements.FeatureResource.list",
+   "verb": "GET",
+   "path": "/v1/entitlements/features",
+   "params": "Entitlements.FeatureListParams"
+  },
+  {
+   "symbol": "Entitlements.FeatureResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/entitlements/features/{}",
+   "params": "Entitlements.FeatureRetrieveParams"
+  },
+  {
+   "symbol": "Entitlements.FeatureResource.update",
+   "verb": "POST",
+   "path": "/v1/entitlements/features/{}",
+   "params": "Entitlements.FeatureUpdateParams"
+  },
+  {
+   "symbol": "EphemeralKeyResource.create",
+   "verb": "POST",
+   "path": "/v1/ephemeral_keys",
+   "params": "EphemeralKeyCreateParams"
+  },
+  {
+   "symbol": "EphemeralKeyResource.del",
+   "verb": "DELETE",
+   "path": "/v1/ephemeral_keys/{}",
+   "params": "EphemeralKeyDeleteParams"
+  },
+  {
+   "symbol": "EventResource.list",
+   "verb": "GET",
+   "path": "/v1/events",
+   "params": "EventListParams"
+  },
+  {
+   "symbol": "EventResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/events/{}",
+   "params": "EventRetrieveParams"
+  },
+  {
+   "symbol": "ExchangeRateResource.list",
+   "verb": "GET",
+   "path": "/v1/exchange_rates",
+   "params": "ExchangeRateListParams"
+  },
+  {
+   "symbol": "ExchangeRateResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/exchange_rates/{}",
+   "params": "ExchangeRateRetrieveParams"
+  },
+  {
+   "symbol": "FileLinkResource.create",
+   "verb": "POST",
+   "path": "/v1/file_links",
+   "params": "FileLinkCreateParams"
+  },
+  {
+   "symbol": "FileLinkResource.list",
+   "verb": "GET",
+   "path": "/v1/file_links",
+   "params": "FileLinkListParams"
+  },
+  {
+   "symbol": "FileLinkResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/file_links/{}",
+   "params": "FileLinkRetrieveParams"
+  },
+  {
+   "symbol": "FileLinkResource.update",
+   "verb": "POST",
+   "path": "/v1/file_links/{}",
+   "params": "FileLinkUpdateParams"
+  },
+  {
+   "symbol": "FileResource.create",
+   "verb": "POST",
+   "path": "/v1/files",
+   "params": "FileCreateParams"
+  },
+  {
+   "symbol": "FileResource.list",
+   "verb": "GET",
+   "path": "/v1/files",
+   "params": "FileListParams"
+  },
+  {
+   "symbol": "FileResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/files/{}",
+   "params": "FileRetrieveParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.disconnect",
+   "verb": "POST",
+   "path": "/v1/financial_connections/accounts/{}/disconnect",
+   "params": "FinancialConnections.AccountDisconnectParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.list",
+   "verb": "GET",
+   "path": "/v1/financial_connections/accounts",
+   "params": "FinancialConnections.AccountListParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.listOwners",
+   "verb": "GET",
+   "path": "/v1/financial_connections/accounts/{}/owners",
+   "params": "FinancialConnections.AccountListOwnersParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.refresh",
+   "verb": "POST",
+   "path": "/v1/financial_connections/accounts/{}/refresh",
+   "params": "FinancialConnections.AccountRefreshParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/financial_connections/accounts/{}",
+   "params": "FinancialConnections.AccountRetrieveParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.subscribe",
+   "verb": "POST",
+   "path": "/v1/financial_connections/accounts/{}/subscribe",
+   "params": "FinancialConnections.AccountSubscribeParams"
+  },
+  {
+   "symbol": "FinancialConnections.AccountResource.unsubscribe",
+   "verb": "POST",
+   "path": "/v1/financial_connections/accounts/{}/unsubscribe",
+   "params": "FinancialConnections.AccountUnsubscribeParams"
+  },
+  {
+   "symbol": "FinancialConnections.SessionResource.create",
+   "verb": "POST",
+   "path": "/v1/financial_connections/sessions",
+   "params": "FinancialConnections.SessionCreateParams"
+  },
+  {
+   "symbol": "FinancialConnections.SessionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/financial_connections/sessions/{}",
+   "params": "FinancialConnections.SessionRetrieveParams"
+  },
+  {
+   "symbol": "FinancialConnections.TransactionResource.list",
+   "verb": "GET",
+   "path": "/v1/financial_connections/transactions",
+   "params": "FinancialConnections.TransactionListParams"
+  },
+  {
+   "symbol": "FinancialConnections.TransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/financial_connections/transactions/{}",
+   "params": "FinancialConnections.TransactionRetrieveParams"
+  },
+  {
+   "symbol": "Forwarding.RequestResource.create",
+   "verb": "POST",
+   "path": "/v1/forwarding/requests",
+   "params": "Forwarding.RequestCreateParams"
+  },
+  {
+   "symbol": "Forwarding.RequestResource.list",
+   "verb": "GET",
+   "path": "/v1/forwarding/requests",
+   "params": "Forwarding.RequestListParams"
+  },
+  {
+   "symbol": "Forwarding.RequestResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/forwarding/requests/{}",
+   "params": "Forwarding.RequestRetrieveParams"
+  },
+  {
+   "symbol": "Identity.VerificationReportResource.list",
+   "verb": "GET",
+   "path": "/v1/identity/verification_reports",
+   "params": "Identity.VerificationReportListParams"
+  },
+  {
+   "symbol": "Identity.VerificationReportResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/identity/verification_reports/{}",
+   "params": "Identity.VerificationReportRetrieveParams"
+  },
+  {
+   "symbol": "Identity.VerificationSessionResource.cancel",
+   "verb": "POST",
+   "path": "/v1/identity/verification_sessions/{}/cancel",
+   "params": "Identity.VerificationSessionCancelParams"
+  },
+  {
+   "symbol": "Identity.VerificationSessionResource.create",
+   "verb": "POST",
+   "path": "/v1/identity/verification_sessions",
+   "params": "Identity.VerificationSessionCreateParams"
+  },
+  {
+   "symbol": "Identity.VerificationSessionResource.list",
+   "verb": "GET",
+   "path": "/v1/identity/verification_sessions",
+   "params": "Identity.VerificationSessionListParams"
+  },
+  {
+   "symbol": "Identity.VerificationSessionResource.redact",
+   "verb": "POST",
+   "path": "/v1/identity/verification_sessions/{}/redact",
+   "params": "Identity.VerificationSessionRedactParams"
+  },
+  {
+   "symbol": "Identity.VerificationSessionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/identity/verification_sessions/{}",
+   "params": "Identity.VerificationSessionRetrieveParams"
+  },
+  {
+   "symbol": "Identity.VerificationSessionResource.update",
+   "verb": "POST",
+   "path": "/v1/identity/verification_sessions/{}",
+   "params": "Identity.VerificationSessionUpdateParams"
+  },
+  {
+   "symbol": "InvoiceItemResource.create",
+   "verb": "POST",
+   "path": "/v1/invoiceitems",
+   "params": "InvoiceItemCreateParams"
+  },
+  {
+   "symbol": "InvoiceItemResource.del",
+   "verb": "DELETE",
+   "path": "/v1/invoiceitems/{}",
+   "params": null
+  },
+  {
+   "symbol": "InvoiceItemResource.list",
+   "verb": "GET",
+   "path": "/v1/invoiceitems",
+   "params": "InvoiceItemListParams"
+  },
+  {
+   "symbol": "InvoiceItemResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/invoiceitems/{}",
+   "params": "InvoiceItemRetrieveParams"
+  },
+  {
+   "symbol": "InvoiceItemResource.update",
+   "verb": "POST",
+   "path": "/v1/invoiceitems/{}",
+   "params": "InvoiceItemUpdateParams"
+  },
+  {
+   "symbol": "InvoicePaymentResource.list",
+   "verb": "GET",
+   "path": "/v1/invoice_payments",
+   "params": "InvoicePaymentListParams"
+  },
+  {
+   "symbol": "InvoicePaymentResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/invoice_payments/{}",
+   "params": "InvoicePaymentRetrieveParams"
+  },
+  {
+   "symbol": "InvoiceRenderingTemplateResource.archive",
+   "verb": "POST",
+   "path": "/v1/invoice_rendering_templates/{}/archive",
+   "params": "InvoiceRenderingTemplateArchiveParams"
+  },
+  {
+   "symbol": "InvoiceRenderingTemplateResource.list",
+   "verb": "GET",
+   "path": "/v1/invoice_rendering_templates",
+   "params": "InvoiceRenderingTemplateListParams"
+  },
+  {
+   "symbol": "InvoiceRenderingTemplateResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/invoice_rendering_templates/{}",
+   "params": "InvoiceRenderingTemplateRetrieveParams"
+  },
+  {
+   "symbol": "InvoiceRenderingTemplateResource.unarchive",
+   "verb": "POST",
+   "path": "/v1/invoice_rendering_templates/{}/unarchive",
+   "params": "InvoiceRenderingTemplateUnarchiveParams"
+  },
+  {
+   "symbol": "InvoiceResource.addLines",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/add_lines",
+   "params": "InvoiceAddLinesParams"
+  },
+  {
+   "symbol": "InvoiceResource.attachPayment",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/attach_payment",
+   "params": "InvoiceAttachPaymentParams"
+  },
+  {
+   "symbol": "InvoiceResource.create",
+   "verb": "POST",
+   "path": "/v1/invoices",
+   "params": "InvoiceCreateParams"
+  },
+  {
+   "symbol": "InvoiceResource.createPreview",
+   "verb": "POST",
+   "path": "/v1/invoices/create_preview",
+   "params": "InvoiceCreatePreviewParams"
+  },
+  {
+   "symbol": "InvoiceResource.del",
+   "verb": "DELETE",
+   "path": "/v1/invoices/{}",
+   "params": null
+  },
+  {
+   "symbol": "InvoiceResource.finalizeInvoice",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/finalize",
+   "params": "InvoiceFinalizeInvoiceParams"
+  },
+  {
+   "symbol": "InvoiceResource.list",
+   "verb": "GET",
+   "path": "/v1/invoices",
+   "params": "InvoiceListParams"
+  },
+  {
+   "symbol": "InvoiceResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/invoices/{}/lines",
+   "params": "InvoiceListLineItemsParams"
+  },
+  {
+   "symbol": "InvoiceResource.markUncollectible",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/mark_uncollectible",
+   "params": "InvoiceMarkUncollectibleParams"
+  },
+  {
+   "symbol": "InvoiceResource.pay",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/pay",
+   "params": "InvoicePayParams"
+  },
+  {
+   "symbol": "InvoiceResource.removeLines",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/remove_lines",
+   "params": "InvoiceRemoveLinesParams"
+  },
+  {
+   "symbol": "InvoiceResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/invoices/{}",
+   "params": "InvoiceRetrieveParams"
+  },
+  {
+   "symbol": "InvoiceResource.search",
+   "verb": "GET",
+   "path": "/v1/invoices/search",
+   "params": "InvoiceSearchParams"
+  },
+  {
+   "symbol": "InvoiceResource.sendInvoice",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/send",
+   "params": "InvoiceSendInvoiceParams"
+  },
+  {
+   "symbol": "InvoiceResource.update",
+   "verb": "POST",
+   "path": "/v1/invoices/{}",
+   "params": "InvoiceUpdateParams"
+  },
+  {
+   "symbol": "InvoiceResource.updateLineItem",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/lines/{}",
+   "params": "InvoiceUpdateLineItemParams"
+  },
+  {
+   "symbol": "InvoiceResource.updateLines",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/update_lines",
+   "params": "InvoiceUpdateLinesParams"
+  },
+  {
+   "symbol": "InvoiceResource.voidInvoice",
+   "verb": "POST",
+   "path": "/v1/invoices/{}/void",
+   "params": "InvoiceVoidInvoiceParams"
+  },
+  {
+   "symbol": "Issuing.AuthorizationResource.approve",
+   "verb": "POST",
+   "path": "/v1/issuing/authorizations/{}/approve",
+   "params": "Issuing.AuthorizationApproveParams"
+  },
+  {
+   "symbol": "Issuing.AuthorizationResource.decline",
+   "verb": "POST",
+   "path": "/v1/issuing/authorizations/{}/decline",
+   "params": "Issuing.AuthorizationDeclineParams"
+  },
+  {
+   "symbol": "Issuing.AuthorizationResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/authorizations",
+   "params": "Issuing.AuthorizationListParams"
+  },
+  {
+   "symbol": "Issuing.AuthorizationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/authorizations/{}",
+   "params": "Issuing.AuthorizationRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.AuthorizationResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/authorizations/{}",
+   "params": "Issuing.AuthorizationUpdateParams"
+  },
+  {
+   "symbol": "Issuing.CardResource.create",
+   "verb": "POST",
+   "path": "/v1/issuing/cards",
+   "params": "Issuing.CardCreateParams"
+  },
+  {
+   "symbol": "Issuing.CardResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/cards",
+   "params": "Issuing.CardListParams"
+  },
+  {
+   "symbol": "Issuing.CardResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/cards/{}",
+   "params": "Issuing.CardRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.CardResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/cards/{}",
+   "params": "Issuing.CardUpdateParams"
+  },
+  {
+   "symbol": "Issuing.CardholderResource.create",
+   "verb": "POST",
+   "path": "/v1/issuing/cardholders",
+   "params": "Issuing.CardholderCreateParams"
+  },
+  {
+   "symbol": "Issuing.CardholderResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/cardholders",
+   "params": "Issuing.CardholderListParams"
+  },
+  {
+   "symbol": "Issuing.CardholderResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/cardholders/{}",
+   "params": "Issuing.CardholderRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.CardholderResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/cardholders/{}",
+   "params": "Issuing.CardholderUpdateParams"
+  },
+  {
+   "symbol": "Issuing.DisputeResource.create",
+   "verb": "POST",
+   "path": "/v1/issuing/disputes",
+   "params": "Issuing.DisputeCreateParams"
+  },
+  {
+   "symbol": "Issuing.DisputeResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/disputes",
+   "params": "Issuing.DisputeListParams"
+  },
+  {
+   "symbol": "Issuing.DisputeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/disputes/{}",
+   "params": "Issuing.DisputeRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.DisputeResource.submit",
+   "verb": "POST",
+   "path": "/v1/issuing/disputes/{}/submit",
+   "params": "Issuing.DisputeSubmitParams"
+  },
+  {
+   "symbol": "Issuing.DisputeResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/disputes/{}",
+   "params": "Issuing.DisputeUpdateParams"
+  },
+  {
+   "symbol": "Issuing.PersonalizationDesignResource.create",
+   "verb": "POST",
+   "path": "/v1/issuing/personalization_designs",
+   "params": "Issuing.PersonalizationDesignCreateParams"
+  },
+  {
+   "symbol": "Issuing.PersonalizationDesignResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/personalization_designs",
+   "params": "Issuing.PersonalizationDesignListParams"
+  },
+  {
+   "symbol": "Issuing.PersonalizationDesignResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/personalization_designs/{}",
+   "params": "Issuing.PersonalizationDesignRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.PersonalizationDesignResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/personalization_designs/{}",
+   "params": "Issuing.PersonalizationDesignUpdateParams"
+  },
+  {
+   "symbol": "Issuing.PhysicalBundleResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/physical_bundles",
+   "params": "Issuing.PhysicalBundleListParams"
+  },
+  {
+   "symbol": "Issuing.PhysicalBundleResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/physical_bundles/{}",
+   "params": "Issuing.PhysicalBundleRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.TokenResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/tokens",
+   "params": "Issuing.TokenListParams"
+  },
+  {
+   "symbol": "Issuing.TokenResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/tokens/{}",
+   "params": "Issuing.TokenRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.TokenResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/tokens/{}",
+   "params": "Issuing.TokenUpdateParams"
+  },
+  {
+   "symbol": "Issuing.TransactionResource.list",
+   "verb": "GET",
+   "path": "/v1/issuing/transactions",
+   "params": "Issuing.TransactionListParams"
+  },
+  {
+   "symbol": "Issuing.TransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/issuing/transactions/{}",
+   "params": "Issuing.TransactionRetrieveParams"
+  },
+  {
+   "symbol": "Issuing.TransactionResource.update",
+   "verb": "POST",
+   "path": "/v1/issuing/transactions/{}",
+   "params": "Issuing.TransactionUpdateParams"
+  },
+  {
+   "symbol": "MandateResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/mandates/{}",
+   "params": "MandateRetrieveParams"
+  },
+  {
+   "symbol": "OAuthResource.deauthorize",
+   "verb": "POST",
+   "path": "/oauth/deauthorize",
+   "params": "OAuthDeauthorizeParams"
+  },
+  {
+   "symbol": "OAuthResource.token",
+   "verb": "POST",
+   "path": "/oauth/token",
+   "params": "OAuthTokenParams"
+  },
+  {
+   "symbol": "PaymentAttemptRecordResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_attempt_records",
+   "params": "PaymentAttemptRecordListParams"
+  },
+  {
+   "symbol": "PaymentAttemptRecordResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_attempt_records/{}",
+   "params": "PaymentAttemptRecordRetrieveParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.applyCustomerBalance",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}/apply_customer_balance",
+   "params": "PaymentIntentApplyCustomerBalanceParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.cancel",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}/cancel",
+   "params": "PaymentIntentCancelParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.capture",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}/capture",
+   "params": "PaymentIntentCaptureParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.confirm",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}/confirm",
+   "params": "PaymentIntentConfirmParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.create",
+   "verb": "POST",
+   "path": "/v1/payment_intents",
+   "params": "PaymentIntentCreateParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.incrementAuthorization",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}/increment_authorization",
+   "params": "PaymentIntentIncrementAuthorizationParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_intents",
+   "params": "PaymentIntentListParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.listAmountDetailsLineItems",
+   "verb": "GET",
+   "path": "/v1/payment_intents/{}/amount_details_line_items",
+   "params": "PaymentIntentListAmountDetailsLineItemsParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_intents/{}",
+   "params": "PaymentIntentRetrieveParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.search",
+   "verb": "GET",
+   "path": "/v1/payment_intents/search",
+   "params": "PaymentIntentSearchParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.update",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}",
+   "params": "PaymentIntentUpdateParams"
+  },
+  {
+   "symbol": "PaymentIntentResource.verifyMicrodeposits",
+   "verb": "POST",
+   "path": "/v1/payment_intents/{}/verify_microdeposits",
+   "params": "PaymentIntentVerifyMicrodepositsParams"
+  },
+  {
+   "symbol": "PaymentLinkResource.create",
+   "verb": "POST",
+   "path": "/v1/payment_links",
+   "params": "PaymentLinkCreateParams"
+  },
+  {
+   "symbol": "PaymentLinkResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_links",
+   "params": "PaymentLinkListParams"
+  },
+  {
+   "symbol": "PaymentLinkResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/payment_links/{}/line_items",
+   "params": "PaymentLinkListLineItemsParams"
+  },
+  {
+   "symbol": "PaymentLinkResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_links/{}",
+   "params": "PaymentLinkRetrieveParams"
+  },
+  {
+   "symbol": "PaymentLinkResource.update",
+   "verb": "POST",
+   "path": "/v1/payment_links/{}",
+   "params": "PaymentLinkUpdateParams"
+  },
+  {
+   "symbol": "PaymentMethodConfigurationResource.create",
+   "verb": "POST",
+   "path": "/v1/payment_method_configurations",
+   "params": "PaymentMethodConfigurationCreateParams"
+  },
+  {
+   "symbol": "PaymentMethodConfigurationResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_method_configurations",
+   "params": "PaymentMethodConfigurationListParams"
+  },
+  {
+   "symbol": "PaymentMethodConfigurationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_method_configurations/{}",
+   "params": "PaymentMethodConfigurationRetrieveParams"
+  },
+  {
+   "symbol": "PaymentMethodConfigurationResource.update",
+   "verb": "POST",
+   "path": "/v1/payment_method_configurations/{}",
+   "params": "PaymentMethodConfigurationUpdateParams"
+  },
+  {
+   "symbol": "PaymentMethodDomainResource.create",
+   "verb": "POST",
+   "path": "/v1/payment_method_domains",
+   "params": "PaymentMethodDomainCreateParams"
+  },
+  {
+   "symbol": "PaymentMethodDomainResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_method_domains",
+   "params": "PaymentMethodDomainListParams"
+  },
+  {
+   "symbol": "PaymentMethodDomainResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_method_domains/{}",
+   "params": "PaymentMethodDomainRetrieveParams"
+  },
+  {
+   "symbol": "PaymentMethodDomainResource.update",
+   "verb": "POST",
+   "path": "/v1/payment_method_domains/{}",
+   "params": "PaymentMethodDomainUpdateParams"
+  },
+  {
+   "symbol": "PaymentMethodDomainResource.validate",
+   "verb": "POST",
+   "path": "/v1/payment_method_domains/{}/validate",
+   "params": "PaymentMethodDomainValidateParams"
+  },
+  {
+   "symbol": "PaymentMethodResource.attach",
+   "verb": "POST",
+   "path": "/v1/payment_methods/{}/attach",
+   "params": "PaymentMethodAttachParams"
+  },
+  {
+   "symbol": "PaymentMethodResource.create",
+   "verb": "POST",
+   "path": "/v1/payment_methods",
+   "params": "PaymentMethodCreateParams"
+  },
+  {
+   "symbol": "PaymentMethodResource.detach",
+   "verb": "POST",
+   "path": "/v1/payment_methods/{}/detach",
+   "params": "PaymentMethodDetachParams"
+  },
+  {
+   "symbol": "PaymentMethodResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_methods",
+   "params": "PaymentMethodListParams"
+  },
+  {
+   "symbol": "PaymentMethodResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_methods/{}",
+   "params": "PaymentMethodRetrieveParams"
+  },
+  {
+   "symbol": "PaymentMethodResource.update",
+   "verb": "POST",
+   "path": "/v1/payment_methods/{}",
+   "params": "PaymentMethodUpdateParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.list",
+   "verb": "GET",
+   "path": "/v1/payment_records",
+   "params": "PaymentRecordListParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportPayment",
+   "verb": "POST",
+   "path": "/v1/payment_records/report_payment",
+   "params": "PaymentRecordReportPaymentParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportPaymentAttempt",
+   "verb": "POST",
+   "path": "/v1/payment_records/{}/report_payment_attempt",
+   "params": "PaymentRecordReportPaymentAttemptParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportPaymentAttemptCanceled",
+   "verb": "POST",
+   "path": "/v1/payment_records/{}/report_payment_attempt_canceled",
+   "params": "PaymentRecordReportPaymentAttemptCanceledParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportPaymentAttemptFailed",
+   "verb": "POST",
+   "path": "/v1/payment_records/{}/report_payment_attempt_failed",
+   "params": "PaymentRecordReportPaymentAttemptFailedParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportPaymentAttemptGuaranteed",
+   "verb": "POST",
+   "path": "/v1/payment_records/{}/report_payment_attempt_guaranteed",
+   "params": "PaymentRecordReportPaymentAttemptGuaranteedParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportPaymentAttemptInformational",
+   "verb": "POST",
+   "path": "/v1/payment_records/{}/report_payment_attempt_informational",
+   "params": "PaymentRecordReportPaymentAttemptInformationalParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.reportRefund",
+   "verb": "POST",
+   "path": "/v1/payment_records/{}/report_refund",
+   "params": "PaymentRecordReportRefundParams"
+  },
+  {
+   "symbol": "PaymentRecordResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payment_records/{}",
+   "params": "PaymentRecordRetrieveParams"
+  },
+  {
+   "symbol": "PayoutResource.cancel",
+   "verb": "POST",
+   "path": "/v1/payouts/{}/cancel",
+   "params": "PayoutCancelParams"
+  },
+  {
+   "symbol": "PayoutResource.create",
+   "verb": "POST",
+   "path": "/v1/payouts",
+   "params": "PayoutCreateParams"
+  },
+  {
+   "symbol": "PayoutResource.list",
+   "verb": "GET",
+   "path": "/v1/payouts",
+   "params": "PayoutListParams"
+  },
+  {
+   "symbol": "PayoutResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/payouts/{}",
+   "params": "PayoutRetrieveParams"
+  },
+  {
+   "symbol": "PayoutResource.reverse",
+   "verb": "POST",
+   "path": "/v1/payouts/{}/reverse",
+   "params": "PayoutReverseParams"
+  },
+  {
+   "symbol": "PayoutResource.update",
+   "verb": "POST",
+   "path": "/v1/payouts/{}",
+   "params": "PayoutUpdateParams"
+  },
+  {
+   "symbol": "PlanResource.create",
+   "verb": "POST",
+   "path": "/v1/plans",
+   "params": "PlanCreateParams"
+  },
+  {
+   "symbol": "PlanResource.del",
+   "verb": "DELETE",
+   "path": "/v1/plans/{}",
+   "params": null
+  },
+  {
+   "symbol": "PlanResource.list",
+   "verb": "GET",
+   "path": "/v1/plans",
+   "params": "PlanListParams"
+  },
+  {
+   "symbol": "PlanResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/plans/{}",
+   "params": "PlanRetrieveParams"
+  },
+  {
+   "symbol": "PlanResource.update",
+   "verb": "POST",
+   "path": "/v1/plans/{}",
+   "params": "PlanUpdateParams"
+  },
+  {
+   "symbol": "PriceResource.create",
+   "verb": "POST",
+   "path": "/v1/prices",
+   "params": "PriceCreateParams"
+  },
+  {
+   "symbol": "PriceResource.list",
+   "verb": "GET",
+   "path": "/v1/prices",
+   "params": "PriceListParams"
+  },
+  {
+   "symbol": "PriceResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/prices/{}",
+   "params": "PriceRetrieveParams"
+  },
+  {
+   "symbol": "PriceResource.search",
+   "verb": "GET",
+   "path": "/v1/prices/search",
+   "params": "PriceSearchParams"
+  },
+  {
+   "symbol": "PriceResource.update",
+   "verb": "POST",
+   "path": "/v1/prices/{}",
+   "params": "PriceUpdateParams"
+  },
+  {
+   "symbol": "ProductCatalog.TrialOfferResource.create",
+   "verb": "POST",
+   "path": "/v1/product_catalog/trial_offers",
+   "params": "ProductCatalog.TrialOfferCreateParams"
+  },
+  {
+   "symbol": "ProductCatalog.TrialOfferResource.list",
+   "verb": "GET",
+   "path": "/v1/product_catalog/trial_offers",
+   "params": "ProductCatalog.TrialOfferListParams"
+  },
+  {
+   "symbol": "ProductCatalog.TrialOfferResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/product_catalog/trial_offers/{}",
+   "params": "ProductCatalog.TrialOfferRetrieveParams"
+  },
+  {
+   "symbol": "ProductCatalog.TrialOfferResource.update",
+   "verb": "POST",
+   "path": "/v1/product_catalog/trial_offers/{}",
+   "params": "ProductCatalog.TrialOfferUpdateParams"
+  },
+  {
+   "symbol": "ProductResource.create",
+   "verb": "POST",
+   "path": "/v1/products",
+   "params": "ProductCreateParams"
+  },
+  {
+   "symbol": "ProductResource.createFeature",
+   "verb": "POST",
+   "path": "/v1/products/{}/features",
+   "params": "ProductCreateFeatureParams"
+  },
+  {
+   "symbol": "ProductResource.del",
+   "verb": "DELETE",
+   "path": "/v1/products/{}",
+   "params": null
+  },
+  {
+   "symbol": "ProductResource.deleteFeature",
+   "verb": "DELETE",
+   "path": "/v1/products/{}/features/{}",
+   "params": null
+  },
+  {
+   "symbol": "ProductResource.list",
+   "verb": "GET",
+   "path": "/v1/products",
+   "params": "ProductListParams"
+  },
+  {
+   "symbol": "ProductResource.listFeatures",
+   "verb": "GET",
+   "path": "/v1/products/{}/features",
+   "params": "ProductListFeaturesParams"
+  },
+  {
+   "symbol": "ProductResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/products/{}",
+   "params": "ProductRetrieveParams"
+  },
+  {
+   "symbol": "ProductResource.retrieveFeature",
+   "verb": "GET",
+   "path": "/v1/products/{}/features/{}",
+   "params": "ProductRetrieveFeatureParams"
+  },
+  {
+   "symbol": "ProductResource.search",
+   "verb": "GET",
+   "path": "/v1/products/search",
+   "params": "ProductSearchParams"
+  },
+  {
+   "symbol": "ProductResource.update",
+   "verb": "POST",
+   "path": "/v1/products/{}",
+   "params": "ProductUpdateParams"
+  },
+  {
+   "symbol": "PromotionCodeResource.create",
+   "verb": "POST",
+   "path": "/v1/promotion_codes",
+   "params": "PromotionCodeCreateParams"
+  },
+  {
+   "symbol": "PromotionCodeResource.list",
+   "verb": "GET",
+   "path": "/v1/promotion_codes",
+   "params": "PromotionCodeListParams"
+  },
+  {
+   "symbol": "PromotionCodeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/promotion_codes/{}",
+   "params": "PromotionCodeRetrieveParams"
+  },
+  {
+   "symbol": "PromotionCodeResource.update",
+   "verb": "POST",
+   "path": "/v1/promotion_codes/{}",
+   "params": "PromotionCodeUpdateParams"
+  },
+  {
+   "symbol": "QuoteResource.accept",
+   "verb": "POST",
+   "path": "/v1/quotes/{}/accept",
+   "params": "QuoteAcceptParams"
+  },
+  {
+   "symbol": "QuoteResource.cancel",
+   "verb": "POST",
+   "path": "/v1/quotes/{}/cancel",
+   "params": "QuoteCancelParams"
+  },
+  {
+   "symbol": "QuoteResource.create",
+   "verb": "POST",
+   "path": "/v1/quotes",
+   "params": "QuoteCreateParams"
+  },
+  {
+   "symbol": "QuoteResource.finalizeQuote",
+   "verb": "POST",
+   "path": "/v1/quotes/{}/finalize",
+   "params": "QuoteFinalizeQuoteParams"
+  },
+  {
+   "symbol": "QuoteResource.list",
+   "verb": "GET",
+   "path": "/v1/quotes",
+   "params": "QuoteListParams"
+  },
+  {
+   "symbol": "QuoteResource.listComputedUpfrontLineItems",
+   "verb": "GET",
+   "path": "/v1/quotes/{}/computed_upfront_line_items",
+   "params": "QuoteListComputedUpfrontLineItemsParams"
+  },
+  {
+   "symbol": "QuoteResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/quotes/{}/line_items",
+   "params": "QuoteListLineItemsParams"
+  },
+  {
+   "symbol": "QuoteResource.pdf",
+   "verb": "GET",
+   "path": "/v1/quotes/{}/pdf",
+   "params": "QuotePdfParams"
+  },
+  {
+   "symbol": "QuoteResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/quotes/{}",
+   "params": "QuoteRetrieveParams"
+  },
+  {
+   "symbol": "QuoteResource.update",
+   "verb": "POST",
+   "path": "/v1/quotes/{}",
+   "params": "QuoteUpdateParams"
+  },
+  {
+   "symbol": "Radar.EarlyFraudWarningResource.list",
+   "verb": "GET",
+   "path": "/v1/radar/early_fraud_warnings",
+   "params": "Radar.EarlyFraudWarningListParams"
+  },
+  {
+   "symbol": "Radar.EarlyFraudWarningResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/radar/early_fraud_warnings/{}",
+   "params": "Radar.EarlyFraudWarningRetrieveParams"
+  },
+  {
+   "symbol": "Radar.PaymentEvaluationResource.create",
+   "verb": "POST",
+   "path": "/v1/radar/payment_evaluations",
+   "params": "Radar.PaymentEvaluationCreateParams"
+  },
+  {
+   "symbol": "Radar.ValueListItemResource.create",
+   "verb": "POST",
+   "path": "/v1/radar/value_list_items",
+   "params": "Radar.ValueListItemCreateParams"
+  },
+  {
+   "symbol": "Radar.ValueListItemResource.del",
+   "verb": "DELETE",
+   "path": "/v1/radar/value_list_items/{}",
+   "params": null
+  },
+  {
+   "symbol": "Radar.ValueListItemResource.list",
+   "verb": "GET",
+   "path": "/v1/radar/value_list_items",
+   "params": "Radar.ValueListItemListParams"
+  },
+  {
+   "symbol": "Radar.ValueListItemResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/radar/value_list_items/{}",
+   "params": "Radar.ValueListItemRetrieveParams"
+  },
+  {
+   "symbol": "Radar.ValueListResource.create",
+   "verb": "POST",
+   "path": "/v1/radar/value_lists",
+   "params": "Radar.ValueListCreateParams"
+  },
+  {
+   "symbol": "Radar.ValueListResource.del",
+   "verb": "DELETE",
+   "path": "/v1/radar/value_lists/{}",
+   "params": null
+  },
+  {
+   "symbol": "Radar.ValueListResource.list",
+   "verb": "GET",
+   "path": "/v1/radar/value_lists",
+   "params": "Radar.ValueListListParams"
+  },
+  {
+   "symbol": "Radar.ValueListResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/radar/value_lists/{}",
+   "params": "Radar.ValueListRetrieveParams"
+  },
+  {
+   "symbol": "Radar.ValueListResource.update",
+   "verb": "POST",
+   "path": "/v1/radar/value_lists/{}",
+   "params": "Radar.ValueListUpdateParams"
+  },
+  {
+   "symbol": "RefundResource.cancel",
+   "verb": "POST",
+   "path": "/v1/refunds/{}/cancel",
+   "params": "RefundCancelParams"
+  },
+  {
+   "symbol": "RefundResource.create",
+   "verb": "POST",
+   "path": "/v1/refunds",
+   "params": "RefundCreateParams"
+  },
+  {
+   "symbol": "RefundResource.list",
+   "verb": "GET",
+   "path": "/v1/refunds",
+   "params": "RefundListParams"
+  },
+  {
+   "symbol": "RefundResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/refunds/{}",
+   "params": "RefundRetrieveParams"
+  },
+  {
+   "symbol": "RefundResource.update",
+   "verb": "POST",
+   "path": "/v1/refunds/{}",
+   "params": "RefundUpdateParams"
+  },
+  {
+   "symbol": "Reporting.ReportRunResource.create",
+   "verb": "POST",
+   "path": "/v1/reporting/report_runs",
+   "params": "Reporting.ReportRunCreateParams"
+  },
+  {
+   "symbol": "Reporting.ReportRunResource.list",
+   "verb": "GET",
+   "path": "/v1/reporting/report_runs",
+   "params": "Reporting.ReportRunListParams"
+  },
+  {
+   "symbol": "Reporting.ReportRunResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/reporting/report_runs/{}",
+   "params": "Reporting.ReportRunRetrieveParams"
+  },
+  {
+   "symbol": "Reporting.ReportTypeResource.list",
+   "verb": "GET",
+   "path": "/v1/reporting/report_types",
+   "params": "Reporting.ReportTypeListParams"
+  },
+  {
+   "symbol": "Reporting.ReportTypeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/reporting/report_types/{}",
+   "params": "Reporting.ReportTypeRetrieveParams"
+  },
+  {
+   "symbol": "ReviewResource.approve",
+   "verb": "POST",
+   "path": "/v1/reviews/{}/approve",
+   "params": "ReviewApproveParams"
+  },
+  {
+   "symbol": "ReviewResource.list",
+   "verb": "GET",
+   "path": "/v1/reviews",
+   "params": "ReviewListParams"
+  },
+  {
+   "symbol": "ReviewResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/reviews/{}",
+   "params": "ReviewRetrieveParams"
+  },
+  {
+   "symbol": "SetupAttemptResource.list",
+   "verb": "GET",
+   "path": "/v1/setup_attempts",
+   "params": "SetupAttemptListParams"
+  },
+  {
+   "symbol": "SetupIntentResource.cancel",
+   "verb": "POST",
+   "path": "/v1/setup_intents/{}/cancel",
+   "params": "SetupIntentCancelParams"
+  },
+  {
+   "symbol": "SetupIntentResource.confirm",
+   "verb": "POST",
+   "path": "/v1/setup_intents/{}/confirm",
+   "params": "SetupIntentConfirmParams"
+  },
+  {
+   "symbol": "SetupIntentResource.create",
+   "verb": "POST",
+   "path": "/v1/setup_intents",
+   "params": "SetupIntentCreateParams"
+  },
+  {
+   "symbol": "SetupIntentResource.list",
+   "verb": "GET",
+   "path": "/v1/setup_intents",
+   "params": "SetupIntentListParams"
+  },
+  {
+   "symbol": "SetupIntentResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/setup_intents/{}",
+   "params": "SetupIntentRetrieveParams"
+  },
+  {
+   "symbol": "SetupIntentResource.update",
+   "verb": "POST",
+   "path": "/v1/setup_intents/{}",
+   "params": "SetupIntentUpdateParams"
+  },
+  {
+   "symbol": "SetupIntentResource.verifyMicrodeposits",
+   "verb": "POST",
+   "path": "/v1/setup_intents/{}/verify_microdeposits",
+   "params": "SetupIntentVerifyMicrodepositsParams"
+  },
+  {
+   "symbol": "ShippingRateResource.create",
+   "verb": "POST",
+   "path": "/v1/shipping_rates",
+   "params": "ShippingRateCreateParams"
+  },
+  {
+   "symbol": "ShippingRateResource.list",
+   "verb": "GET",
+   "path": "/v1/shipping_rates",
+   "params": "ShippingRateListParams"
+  },
+  {
+   "symbol": "ShippingRateResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/shipping_rates/{}",
+   "params": "ShippingRateRetrieveParams"
+  },
+  {
+   "symbol": "ShippingRateResource.update",
+   "verb": "POST",
+   "path": "/v1/shipping_rates/{}",
+   "params": "ShippingRateUpdateParams"
+  },
+  {
+   "symbol": "Sigma.ScheduledQueryRunResource.list",
+   "verb": "GET",
+   "path": "/v1/sigma/scheduled_query_runs",
+   "params": "Sigma.ScheduledQueryRunListParams"
+  },
+  {
+   "symbol": "Sigma.ScheduledQueryRunResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/sigma/scheduled_query_runs/{}",
+   "params": "Sigma.ScheduledQueryRunRetrieveParams"
+  },
+  {
+   "symbol": "SourceResource.create",
+   "verb": "POST",
+   "path": "/v1/sources",
+   "params": "SourceCreateParams"
+  },
+  {
+   "symbol": "SourceResource.listSourceTransactions",
+   "verb": "GET",
+   "path": "/v1/sources/{}/source_transactions",
+   "params": "SourceListSourceTransactionsParams"
+  },
+  {
+   "symbol": "SourceResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/sources/{}",
+   "params": "SourceRetrieveParams"
+  },
+  {
+   "symbol": "SourceResource.update",
+   "verb": "POST",
+   "path": "/v1/sources/{}",
+   "params": "SourceUpdateParams"
+  },
+  {
+   "symbol": "SourceResource.verify",
+   "verb": "POST",
+   "path": "/v1/sources/{}/verify",
+   "params": "SourceVerifyParams"
+  },
+  {
+   "symbol": "SubscriptionItemResource.create",
+   "verb": "POST",
+   "path": "/v1/subscription_items",
+   "params": "SubscriptionItemCreateParams"
+  },
+  {
+   "symbol": "SubscriptionItemResource.del",
+   "verb": "DELETE",
+   "path": "/v1/subscription_items/{}",
+   "params": "SubscriptionItemDeleteParams"
+  },
+  {
+   "symbol": "SubscriptionItemResource.list",
+   "verb": "GET",
+   "path": "/v1/subscription_items",
+   "params": "SubscriptionItemListParams"
+  },
+  {
+   "symbol": "SubscriptionItemResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/subscription_items/{}",
+   "params": "SubscriptionItemRetrieveParams"
+  },
+  {
+   "symbol": "SubscriptionItemResource.update",
+   "verb": "POST",
+   "path": "/v1/subscription_items/{}",
+   "params": "SubscriptionItemUpdateParams"
+  },
+  {
+   "symbol": "SubscriptionResource.cancel",
+   "verb": "DELETE",
+   "path": "/v1/subscriptions/{}",
+   "params": "SubscriptionCancelParams"
+  },
+  {
+   "symbol": "SubscriptionResource.create",
+   "verb": "POST",
+   "path": "/v1/subscriptions",
+   "params": "SubscriptionCreateParams"
+  },
+  {
+   "symbol": "SubscriptionResource.deleteDiscount",
+   "verb": "DELETE",
+   "path": "/v1/subscriptions/{}/discount",
+   "params": null
+  },
+  {
+   "symbol": "SubscriptionResource.list",
+   "verb": "GET",
+   "path": "/v1/subscriptions",
+   "params": "SubscriptionListParams"
+  },
+  {
+   "symbol": "SubscriptionResource.migrate",
+   "verb": "POST",
+   "path": "/v1/subscriptions/{}/migrate",
+   "params": "SubscriptionMigrateParams"
+  },
+  {
+   "symbol": "SubscriptionResource.pause",
+   "verb": "POST",
+   "path": "/v1/subscriptions/{}/pause",
+   "params": "SubscriptionPauseParams"
+  },
+  {
+   "symbol": "SubscriptionResource.resume",
+   "verb": "POST",
+   "path": "/v1/subscriptions/{}/resume",
+   "params": "SubscriptionResumeParams"
+  },
+  {
+   "symbol": "SubscriptionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/subscriptions/{}",
+   "params": "SubscriptionRetrieveParams"
+  },
+  {
+   "symbol": "SubscriptionResource.search",
+   "verb": "GET",
+   "path": "/v1/subscriptions/search",
+   "params": "SubscriptionSearchParams"
+  },
+  {
+   "symbol": "SubscriptionResource.update",
+   "verb": "POST",
+   "path": "/v1/subscriptions/{}",
+   "params": "SubscriptionUpdateParams"
+  },
+  {
+   "symbol": "SubscriptionScheduleResource.cancel",
+   "verb": "POST",
+   "path": "/v1/subscription_schedules/{}/cancel",
+   "params": "SubscriptionScheduleCancelParams"
+  },
+  {
+   "symbol": "SubscriptionScheduleResource.create",
+   "verb": "POST",
+   "path": "/v1/subscription_schedules",
+   "params": "SubscriptionScheduleCreateParams"
+  },
+  {
+   "symbol": "SubscriptionScheduleResource.list",
+   "verb": "GET",
+   "path": "/v1/subscription_schedules",
+   "params": "SubscriptionScheduleListParams"
+  },
+  {
+   "symbol": "SubscriptionScheduleResource.release",
+   "verb": "POST",
+   "path": "/v1/subscription_schedules/{}/release",
+   "params": "SubscriptionScheduleReleaseParams"
+  },
+  {
+   "symbol": "SubscriptionScheduleResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/subscription_schedules/{}",
+   "params": "SubscriptionScheduleRetrieveParams"
+  },
+  {
+   "symbol": "SubscriptionScheduleResource.update",
+   "verb": "POST",
+   "path": "/v1/subscription_schedules/{}",
+   "params": "SubscriptionScheduleUpdateParams"
+  },
+  {
+   "symbol": "Tax.AssociationResource.find",
+   "verb": "GET",
+   "path": "/v1/tax/associations/find",
+   "params": "Tax.AssociationFindParams"
+  },
+  {
+   "symbol": "Tax.CalculationResource.create",
+   "verb": "POST",
+   "path": "/v1/tax/calculations",
+   "params": "Tax.CalculationCreateParams"
+  },
+  {
+   "symbol": "Tax.CalculationResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/tax/calculations/{}/line_items",
+   "params": "Tax.CalculationListLineItemsParams"
+  },
+  {
+   "symbol": "Tax.CalculationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax/calculations/{}",
+   "params": "Tax.CalculationRetrieveParams"
+  },
+  {
+   "symbol": "Tax.LocationResource.create",
+   "verb": "POST",
+   "path": "/v1/tax/locations",
+   "params": "Tax.LocationCreateParams"
+  },
+  {
+   "symbol": "Tax.LocationResource.list",
+   "verb": "GET",
+   "path": "/v1/tax/locations",
+   "params": "Tax.LocationListParams"
+  },
+  {
+   "symbol": "Tax.LocationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax/locations/{}",
+   "params": "Tax.LocationRetrieveParams"
+  },
+  {
+   "symbol": "Tax.RegistrationResource.create",
+   "verb": "POST",
+   "path": "/v1/tax/registrations",
+   "params": "Tax.RegistrationCreateParams"
+  },
+  {
+   "symbol": "Tax.RegistrationResource.list",
+   "verb": "GET",
+   "path": "/v1/tax/registrations",
+   "params": "Tax.RegistrationListParams"
+  },
+  {
+   "symbol": "Tax.RegistrationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax/registrations/{}",
+   "params": "Tax.RegistrationRetrieveParams"
+  },
+  {
+   "symbol": "Tax.RegistrationResource.update",
+   "verb": "POST",
+   "path": "/v1/tax/registrations/{}",
+   "params": "Tax.RegistrationUpdateParams"
+  },
+  {
+   "symbol": "Tax.SettingResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax/settings",
+   "params": "Tax.SettingsRetrieveParams"
+  },
+  {
+   "symbol": "Tax.SettingResource.update",
+   "verb": "POST",
+   "path": "/v1/tax/settings",
+   "params": "Tax.SettingsUpdateParams"
+  },
+  {
+   "symbol": "Tax.TransactionResource.createFromCalculation",
+   "verb": "POST",
+   "path": "/v1/tax/transactions/create_from_calculation",
+   "params": "Tax.TransactionCreateFromCalculationParams"
+  },
+  {
+   "symbol": "Tax.TransactionResource.createReversal",
+   "verb": "POST",
+   "path": "/v1/tax/transactions/create_reversal",
+   "params": "Tax.TransactionCreateReversalParams"
+  },
+  {
+   "symbol": "Tax.TransactionResource.listLineItems",
+   "verb": "GET",
+   "path": "/v1/tax/transactions/{}/line_items",
+   "params": "Tax.TransactionListLineItemsParams"
+  },
+  {
+   "symbol": "Tax.TransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax/transactions/{}",
+   "params": "Tax.TransactionRetrieveParams"
+  },
+  {
+   "symbol": "TaxCodeResource.list",
+   "verb": "GET",
+   "path": "/v1/tax_codes",
+   "params": "TaxCodeListParams"
+  },
+  {
+   "symbol": "TaxCodeResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax_codes/{}",
+   "params": "TaxCodeRetrieveParams"
+  },
+  {
+   "symbol": "TaxIdResource.create",
+   "verb": "POST",
+   "path": "/v1/tax_ids",
+   "params": "TaxIdCreateParams"
+  },
+  {
+   "symbol": "TaxIdResource.del",
+   "verb": "DELETE",
+   "path": "/v1/tax_ids/{}",
+   "params": null
+  },
+  {
+   "symbol": "TaxIdResource.list",
+   "verb": "GET",
+   "path": "/v1/tax_ids",
+   "params": "TaxIdListParams"
+  },
+  {
+   "symbol": "TaxIdResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax_ids/{}",
+   "params": "TaxIdRetrieveParams"
+  },
+  {
+   "symbol": "TaxRateResource.create",
+   "verb": "POST",
+   "path": "/v1/tax_rates",
+   "params": "TaxRateCreateParams"
+  },
+  {
+   "symbol": "TaxRateResource.list",
+   "verb": "GET",
+   "path": "/v1/tax_rates",
+   "params": "TaxRateListParams"
+  },
+  {
+   "symbol": "TaxRateResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tax_rates/{}",
+   "params": "TaxRateRetrieveParams"
+  },
+  {
+   "symbol": "TaxRateResource.update",
+   "verb": "POST",
+   "path": "/v1/tax_rates/{}",
+   "params": "TaxRateUpdateParams"
+  },
+  {
+   "symbol": "Terminal.ConfigurationResource.create",
+   "verb": "POST",
+   "path": "/v1/terminal/configurations",
+   "params": "Terminal.ConfigurationCreateParams"
+  },
+  {
+   "symbol": "Terminal.ConfigurationResource.del",
+   "verb": "DELETE",
+   "path": "/v1/terminal/configurations/{}",
+   "params": null
+  },
+  {
+   "symbol": "Terminal.ConfigurationResource.list",
+   "verb": "GET",
+   "path": "/v1/terminal/configurations",
+   "params": "Terminal.ConfigurationListParams"
+  },
+  {
+   "symbol": "Terminal.ConfigurationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/terminal/configurations/{}",
+   "params": "Terminal.ConfigurationRetrieveParams"
+  },
+  {
+   "symbol": "Terminal.ConfigurationResource.update",
+   "verb": "POST",
+   "path": "/v1/terminal/configurations/{}",
+   "params": "Terminal.ConfigurationUpdateParams"
+  },
+  {
+   "symbol": "Terminal.ConnectionTokenResource.create",
+   "verb": "POST",
+   "path": "/v1/terminal/connection_tokens",
+   "params": "Terminal.ConnectionTokenCreateParams"
+  },
+  {
+   "symbol": "Terminal.LocationResource.create",
+   "verb": "POST",
+   "path": "/v1/terminal/locations",
+   "params": "Terminal.LocationCreateParams"
+  },
+  {
+   "symbol": "Terminal.LocationResource.del",
+   "verb": "DELETE",
+   "path": "/v1/terminal/locations/{}",
+   "params": null
+  },
+  {
+   "symbol": "Terminal.LocationResource.list",
+   "verb": "GET",
+   "path": "/v1/terminal/locations",
+   "params": "Terminal.LocationListParams"
+  },
+  {
+   "symbol": "Terminal.LocationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/terminal/locations/{}",
+   "params": "Terminal.LocationRetrieveParams"
+  },
+  {
+   "symbol": "Terminal.LocationResource.update",
+   "verb": "POST",
+   "path": "/v1/terminal/locations/{}",
+   "params": "Terminal.LocationUpdateParams"
+  },
+  {
+   "symbol": "Terminal.OnboardingLinkResource.create",
+   "verb": "POST",
+   "path": "/v1/terminal/onboarding_links",
+   "params": "Terminal.OnboardingLinkCreateParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.cancelAction",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/cancel_action",
+   "params": "Terminal.ReaderCancelActionParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.collectInputs",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/collect_inputs",
+   "params": "Terminal.ReaderCollectInputsParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.collectPaymentMethod",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/collect_payment_method",
+   "params": "Terminal.ReaderCollectPaymentMethodParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.confirmPaymentIntent",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/confirm_payment_intent",
+   "params": "Terminal.ReaderConfirmPaymentIntentParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.create",
+   "verb": "POST",
+   "path": "/v1/terminal/readers",
+   "params": "Terminal.ReaderCreateParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.del",
+   "verb": "DELETE",
+   "path": "/v1/terminal/readers/{}",
+   "params": null
+  },
+  {
+   "symbol": "Terminal.ReaderResource.list",
+   "verb": "GET",
+   "path": "/v1/terminal/readers",
+   "params": "Terminal.ReaderListParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.processPaymentIntent",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/process_payment_intent",
+   "params": "Terminal.ReaderProcessPaymentIntentParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.processSetupIntent",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/process_setup_intent",
+   "params": "Terminal.ReaderProcessSetupIntentParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.refundPayment",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/refund_payment",
+   "params": "Terminal.ReaderRefundPaymentParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/terminal/readers/{}",
+   "params": "Terminal.ReaderRetrieveParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.setReaderDisplay",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}/set_reader_display",
+   "params": "Terminal.ReaderSetReaderDisplayParams"
+  },
+  {
+   "symbol": "Terminal.ReaderResource.update",
+   "verb": "POST",
+   "path": "/v1/terminal/readers/{}",
+   "params": "Terminal.ReaderUpdateParams"
+  },
+  {
+   "symbol": "TestHelpers.ConfirmationTokenResource.create",
+   "verb": "POST",
+   "path": "/v1/test_helpers/confirmation_tokens",
+   "params": "TestHelpers.ConfirmationTokenCreateParams"
+  },
+  {
+   "symbol": "TestHelpers.CustomerResource.fundCashBalance",
+   "verb": "POST",
+   "path": "/v1/test_helpers/customers/{}/fund_cash_balance",
+   "params": "TestHelpers.CustomerFundCashBalanceParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.capture",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations/{}/capture",
+   "params": "TestHelpers.Issuing.AuthorizationCaptureParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.create",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations",
+   "params": "TestHelpers.Issuing.AuthorizationCreateParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.expire",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations/{}/expire",
+   "params": "TestHelpers.Issuing.AuthorizationExpireParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.finalizeAmount",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations/{}/finalize_amount",
+   "params": "TestHelpers.Issuing.AuthorizationFinalizeAmountParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.increment",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations/{}/increment",
+   "params": "TestHelpers.Issuing.AuthorizationIncrementParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.respond",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations/{}/fraud_challenges/respond",
+   "params": "TestHelpers.Issuing.AuthorizationRespondParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.AuthorizationResource.reverse",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/authorizations/{}/reverse",
+   "params": "TestHelpers.Issuing.AuthorizationReverseParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.CardResource.deliverCard",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/cards/{}/shipping/deliver",
+   "params": "TestHelpers.Issuing.CardDeliverCardParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.CardResource.failCard",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/cards/{}/shipping/fail",
+   "params": "TestHelpers.Issuing.CardFailCardParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.CardResource.returnCard",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/cards/{}/shipping/return",
+   "params": "TestHelpers.Issuing.CardReturnCardParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.CardResource.shipCard",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/cards/{}/shipping/ship",
+   "params": "TestHelpers.Issuing.CardShipCardParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.CardResource.submitCard",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/cards/{}/shipping/submit",
+   "params": "TestHelpers.Issuing.CardSubmitCardParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.PersonalizationDesignResource.activate",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/personalization_designs/{}/activate",
+   "params": "TestHelpers.Issuing.PersonalizationDesignActivateParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.PersonalizationDesignResource.deactivate",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/personalization_designs/{}/deactivate",
+   "params": "TestHelpers.Issuing.PersonalizationDesignDeactivateParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.PersonalizationDesignResource.reject",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/personalization_designs/{}/reject",
+   "params": "TestHelpers.Issuing.PersonalizationDesignRejectParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.TransactionResource.createForceCapture",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/transactions/create_force_capture",
+   "params": "TestHelpers.Issuing.TransactionCreateForceCaptureParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.TransactionResource.createUnlinkedRefund",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/transactions/create_unlinked_refund",
+   "params": "TestHelpers.Issuing.TransactionCreateUnlinkedRefundParams"
+  },
+  {
+   "symbol": "TestHelpers.Issuing.TransactionResource.refund",
+   "verb": "POST",
+   "path": "/v1/test_helpers/issuing/transactions/{}/refund",
+   "params": "TestHelpers.Issuing.TransactionRefundParams"
+  },
+  {
+   "symbol": "TestHelpers.RefundResource.expire",
+   "verb": "POST",
+   "path": "/v1/test_helpers/refunds/{}/expire",
+   "params": "TestHelpers.RefundExpireParams"
+  },
+  {
+   "symbol": "TestHelpers.Terminal.ReaderResource.presentPaymentMethod",
+   "verb": "POST",
+   "path": "/v1/test_helpers/terminal/readers/{}/present_payment_method",
+   "params": "TestHelpers.Terminal.ReaderPresentPaymentMethodParams"
+  },
+  {
+   "symbol": "TestHelpers.Terminal.ReaderResource.succeedInputCollection",
+   "verb": "POST",
+   "path": "/v1/test_helpers/terminal/readers/{}/succeed_input_collection",
+   "params": "TestHelpers.Terminal.ReaderSucceedInputCollectionParams"
+  },
+  {
+   "symbol": "TestHelpers.Terminal.ReaderResource.timeoutInputCollection",
+   "verb": "POST",
+   "path": "/v1/test_helpers/terminal/readers/{}/timeout_input_collection",
+   "params": "TestHelpers.Terminal.ReaderTimeoutInputCollectionParams"
+  },
+  {
+   "symbol": "TestHelpers.TestClockResource.advance",
+   "verb": "POST",
+   "path": "/v1/test_helpers/test_clocks/{}/advance",
+   "params": "TestHelpers.TestClockAdvanceParams"
+  },
+  {
+   "symbol": "TestHelpers.TestClockResource.create",
+   "verb": "POST",
+   "path": "/v1/test_helpers/test_clocks",
+   "params": "TestHelpers.TestClockCreateParams"
+  },
+  {
+   "symbol": "TestHelpers.TestClockResource.del",
+   "verb": "DELETE",
+   "path": "/v1/test_helpers/test_clocks/{}",
+   "params": null
+  },
+  {
+   "symbol": "TestHelpers.TestClockResource.list",
+   "verb": "GET",
+   "path": "/v1/test_helpers/test_clocks",
+   "params": "TestHelpers.TestClockListParams"
+  },
+  {
+   "symbol": "TestHelpers.TestClockResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/test_helpers/test_clocks/{}",
+   "params": "TestHelpers.TestClockRetrieveParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.InboundTransferResource.fail",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/inbound_transfers/{}/fail",
+   "params": "TestHelpers.Treasury.InboundTransferFailParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.InboundTransferResource.returnInboundTransfer",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/inbound_transfers/{}/return",
+   "params": "TestHelpers.Treasury.InboundTransferReturnInboundTransferParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.InboundTransferResource.succeed",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/inbound_transfers/{}/succeed",
+   "params": "TestHelpers.Treasury.InboundTransferSucceedParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundPaymentResource.fail",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_payments/{}/fail",
+   "params": "TestHelpers.Treasury.OutboundPaymentFailParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundPaymentResource.post",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_payments/{}/post",
+   "params": "TestHelpers.Treasury.OutboundPaymentPostParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundPaymentResource.returnOutboundPayment",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_payments/{}/return",
+   "params": "TestHelpers.Treasury.OutboundPaymentReturnOutboundPaymentParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundPaymentResource.update",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_payments/{}",
+   "params": "TestHelpers.Treasury.OutboundPaymentUpdateParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundTransferResource.fail",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_transfers/{}/fail",
+   "params": "TestHelpers.Treasury.OutboundTransferFailParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundTransferResource.post",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_transfers/{}/post",
+   "params": "TestHelpers.Treasury.OutboundTransferPostParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundTransferResource.returnOutboundTransfer",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_transfers/{}/return",
+   "params": "TestHelpers.Treasury.OutboundTransferReturnOutboundTransferParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.OutboundTransferResource.update",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/outbound_transfers/{}",
+   "params": "TestHelpers.Treasury.OutboundTransferUpdateParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.ReceivedCreditResource.create",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/received_credits",
+   "params": "TestHelpers.Treasury.ReceivedCreditCreateParams"
+  },
+  {
+   "symbol": "TestHelpers.Treasury.ReceivedDebitResource.create",
+   "verb": "POST",
+   "path": "/v1/test_helpers/treasury/received_debits",
+   "params": "TestHelpers.Treasury.ReceivedDebitCreateParams"
+  },
+  {
+   "symbol": "ThreeDSecure.AuthenticationResource.cancel",
+   "verb": "POST",
+   "path": "/v1/three_d_secure/authentications/{}/cancel",
+   "params": "ThreeDSecure.AuthenticationCancelParams"
+  },
+  {
+   "symbol": "ThreeDSecure.AuthenticationResource.create",
+   "verb": "POST",
+   "path": "/v1/three_d_secure/authentications",
+   "params": "ThreeDSecure.AuthenticationCreateParams"
+  },
+  {
+   "symbol": "ThreeDSecure.AuthenticationResource.list",
+   "verb": "GET",
+   "path": "/v1/three_d_secure/authentications",
+   "params": "ThreeDSecure.AuthenticationListParams"
+  },
+  {
+   "symbol": "ThreeDSecure.AuthenticationResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/three_d_secure/authentications/{}",
+   "params": "ThreeDSecure.AuthenticationRetrieveParams"
+  },
+  {
+   "symbol": "ThreeDSecure.AuthenticationResource.submit",
+   "verb": "POST",
+   "path": "/v1/three_d_secure/authentications/{}/submit",
+   "params": "ThreeDSecure.AuthenticationSubmitParams"
+  },
+  {
+   "symbol": "TokenResource.create",
+   "verb": "POST",
+   "path": "/v1/tokens",
+   "params": "TokenCreateParams"
+  },
+  {
+   "symbol": "TokenResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/tokens/{}",
+   "params": "TokenRetrieveParams"
+  },
+  {
+   "symbol": "TopupResource.cancel",
+   "verb": "POST",
+   "path": "/v1/topups/{}/cancel",
+   "params": "TopupCancelParams"
+  },
+  {
+   "symbol": "TopupResource.create",
+   "verb": "POST",
+   "path": "/v1/topups",
+   "params": "TopupCreateParams"
+  },
+  {
+   "symbol": "TopupResource.list",
+   "verb": "GET",
+   "path": "/v1/topups",
+   "params": "TopupListParams"
+  },
+  {
+   "symbol": "TopupResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/topups/{}",
+   "params": "TopupRetrieveParams"
+  },
+  {
+   "symbol": "TopupResource.update",
+   "verb": "POST",
+   "path": "/v1/topups/{}",
+   "params": "TopupUpdateParams"
+  },
+  {
+   "symbol": "TransferResource.create",
+   "verb": "POST",
+   "path": "/v1/transfers",
+   "params": "TransferCreateParams"
+  },
+  {
+   "symbol": "TransferResource.createReversal",
+   "verb": "POST",
+   "path": "/v1/transfers/{}/reversals",
+   "params": "TransferCreateReversalParams"
+  },
+  {
+   "symbol": "TransferResource.list",
+   "verb": "GET",
+   "path": "/v1/transfers",
+   "params": "TransferListParams"
+  },
+  {
+   "symbol": "TransferResource.listReversals",
+   "verb": "GET",
+   "path": "/v1/transfers/{}/reversals",
+   "params": "TransferListReversalsParams"
+  },
+  {
+   "symbol": "TransferResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/transfers/{}",
+   "params": "TransferRetrieveParams"
+  },
+  {
+   "symbol": "TransferResource.retrieveReversal",
+   "verb": "GET",
+   "path": "/v1/transfers/{}/reversals/{}",
+   "params": "TransferRetrieveReversalParams"
+  },
+  {
+   "symbol": "TransferResource.update",
+   "verb": "POST",
+   "path": "/v1/transfers/{}",
+   "params": "TransferUpdateParams"
+  },
+  {
+   "symbol": "TransferResource.updateReversal",
+   "verb": "POST",
+   "path": "/v1/transfers/{}/reversals/{}",
+   "params": "TransferUpdateReversalParams"
+  },
+  {
+   "symbol": "Treasury.CreditReversalResource.create",
+   "verb": "POST",
+   "path": "/v1/treasury/credit_reversals",
+   "params": "Treasury.CreditReversalCreateParams"
+  },
+  {
+   "symbol": "Treasury.CreditReversalResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/credit_reversals",
+   "params": "Treasury.CreditReversalListParams"
+  },
+  {
+   "symbol": "Treasury.CreditReversalResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/credit_reversals/{}",
+   "params": "Treasury.CreditReversalRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.DebitReversalResource.create",
+   "verb": "POST",
+   "path": "/v1/treasury/debit_reversals",
+   "params": "Treasury.DebitReversalCreateParams"
+  },
+  {
+   "symbol": "Treasury.DebitReversalResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/debit_reversals",
+   "params": "Treasury.DebitReversalListParams"
+  },
+  {
+   "symbol": "Treasury.DebitReversalResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/debit_reversals/{}",
+   "params": "Treasury.DebitReversalRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.close",
+   "verb": "POST",
+   "path": "/v1/treasury/financial_accounts/{}/close",
+   "params": "Treasury.FinancialAccountCloseParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.create",
+   "verb": "POST",
+   "path": "/v1/treasury/financial_accounts",
+   "params": "Treasury.FinancialAccountCreateParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/financial_accounts",
+   "params": "Treasury.FinancialAccountListParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/financial_accounts/{}",
+   "params": "Treasury.FinancialAccountRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.retrieveFeatures",
+   "verb": "GET",
+   "path": "/v1/treasury/financial_accounts/{}/features",
+   "params": "Treasury.FinancialAccountRetrieveFeaturesParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.update",
+   "verb": "POST",
+   "path": "/v1/treasury/financial_accounts/{}",
+   "params": "Treasury.FinancialAccountUpdateParams"
+  },
+  {
+   "symbol": "Treasury.FinancialAccountResource.updateFeatures",
+   "verb": "POST",
+   "path": "/v1/treasury/financial_accounts/{}/features",
+   "params": "Treasury.FinancialAccountUpdateFeaturesParams"
+  },
+  {
+   "symbol": "Treasury.InboundTransferResource.cancel",
+   "verb": "POST",
+   "path": "/v1/treasury/inbound_transfers/{}/cancel",
+   "params": "Treasury.InboundTransferCancelParams"
+  },
+  {
+   "symbol": "Treasury.InboundTransferResource.create",
+   "verb": "POST",
+   "path": "/v1/treasury/inbound_transfers",
+   "params": "Treasury.InboundTransferCreateParams"
+  },
+  {
+   "symbol": "Treasury.InboundTransferResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/inbound_transfers",
+   "params": "Treasury.InboundTransferListParams"
+  },
+  {
+   "symbol": "Treasury.InboundTransferResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/inbound_transfers/{}",
+   "params": "Treasury.InboundTransferRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.OutboundPaymentResource.cancel",
+   "verb": "POST",
+   "path": "/v1/treasury/outbound_payments/{}/cancel",
+   "params": "Treasury.OutboundPaymentCancelParams"
+  },
+  {
+   "symbol": "Treasury.OutboundPaymentResource.create",
+   "verb": "POST",
+   "path": "/v1/treasury/outbound_payments",
+   "params": "Treasury.OutboundPaymentCreateParams"
+  },
+  {
+   "symbol": "Treasury.OutboundPaymentResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/outbound_payments",
+   "params": "Treasury.OutboundPaymentListParams"
+  },
+  {
+   "symbol": "Treasury.OutboundPaymentResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/outbound_payments/{}",
+   "params": "Treasury.OutboundPaymentRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.OutboundTransferResource.cancel",
+   "verb": "POST",
+   "path": "/v1/treasury/outbound_transfers/{}/cancel",
+   "params": "Treasury.OutboundTransferCancelParams"
+  },
+  {
+   "symbol": "Treasury.OutboundTransferResource.create",
+   "verb": "POST",
+   "path": "/v1/treasury/outbound_transfers",
+   "params": "Treasury.OutboundTransferCreateParams"
+  },
+  {
+   "symbol": "Treasury.OutboundTransferResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/outbound_transfers",
+   "params": "Treasury.OutboundTransferListParams"
+  },
+  {
+   "symbol": "Treasury.OutboundTransferResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/outbound_transfers/{}",
+   "params": "Treasury.OutboundTransferRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.ReceivedCreditResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/received_credits",
+   "params": "Treasury.ReceivedCreditListParams"
+  },
+  {
+   "symbol": "Treasury.ReceivedCreditResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/received_credits/{}",
+   "params": "Treasury.ReceivedCreditRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.ReceivedDebitResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/received_debits",
+   "params": "Treasury.ReceivedDebitListParams"
+  },
+  {
+   "symbol": "Treasury.ReceivedDebitResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/received_debits/{}",
+   "params": "Treasury.ReceivedDebitRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.TransactionEntryResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/transaction_entries",
+   "params": "Treasury.TransactionEntryListParams"
+  },
+  {
+   "symbol": "Treasury.TransactionEntryResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/transaction_entries/{}",
+   "params": "Treasury.TransactionEntryRetrieveParams"
+  },
+  {
+   "symbol": "Treasury.TransactionResource.list",
+   "verb": "GET",
+   "path": "/v1/treasury/transactions",
+   "params": "Treasury.TransactionListParams"
+  },
+  {
+   "symbol": "Treasury.TransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/treasury/transactions/{}",
+   "params": "Treasury.TransactionRetrieveParams"
+  },
+  {
+   "symbol": "V2.Billing.MeterEventAdjustmentResource.create",
+   "verb": "POST",
+   "path": "/v2/billing/meter_event_adjustments",
+   "params": "V2.Billing.MeterEventAdjustmentCreateParams"
+  },
+  {
+   "symbol": "V2.Billing.MeterEventResource.create",
+   "verb": "POST",
+   "path": "/v2/billing/meter_events",
+   "params": "V2.Billing.MeterEventCreateParams"
+  },
+  {
+   "symbol": "V2.Billing.MeterEventSessionResource.create",
+   "verb": "POST",
+   "path": "/v2/billing/meter_event_session",
+   "params": null
+  },
+  {
+   "symbol": "V2.Billing.MeterEventStreamResource.create",
+   "verb": "POST",
+   "path": "/v2/billing/meter_event_stream",
+   "params": "V2.Billing.MeterEventStreamCreateParams"
+  },
+  {
+   "symbol": "V2.Commerce.ProductCatalog.ImportResource.create",
+   "verb": "POST",
+   "path": "/v2/commerce/product_catalog/imports",
+   "params": "V2.Commerce.ProductCatalog.ImportCreateParams"
+  },
+  {
+   "symbol": "V2.Commerce.ProductCatalog.ImportResource.list",
+   "verb": "GET",
+   "path": "/v2/commerce/product_catalog/imports",
+   "params": "V2.Commerce.ProductCatalog.ImportListParams"
+  },
+  {
+   "symbol": "V2.Commerce.ProductCatalog.ImportResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/commerce/product_catalog/imports/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.AccountLinkResource.create",
+   "verb": "POST",
+   "path": "/v2/core/account_links",
+   "params": "V2.Core.AccountLinkCreateParams"
+  },
+  {
+   "symbol": "V2.Core.AccountResource.close",
+   "verb": "POST",
+   "path": "/v2/core/accounts/{}/close",
+   "params": "V2.Core.AccountCloseParams"
+  },
+  {
+   "symbol": "V2.Core.AccountResource.create",
+   "verb": "POST",
+   "path": "/v2/core/accounts",
+   "params": "V2.Core.AccountCreateParams"
+  },
+  {
+   "symbol": "V2.Core.AccountResource.list",
+   "verb": "GET",
+   "path": "/v2/core/accounts",
+   "params": "V2.Core.AccountListParams"
+  },
+  {
+   "symbol": "V2.Core.AccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/accounts/{}",
+   "params": "V2.Core.AccountRetrieveParams"
+  },
+  {
+   "symbol": "V2.Core.AccountResource.update",
+   "verb": "POST",
+   "path": "/v2/core/accounts/{}",
+   "params": "V2.Core.AccountUpdateParams"
+  },
+  {
+   "symbol": "V2.Core.AccountTokenResource.create",
+   "verb": "POST",
+   "path": "/v2/core/account_tokens",
+   "params": "V2.Core.AccountTokenCreateParams"
+  },
+  {
+   "symbol": "V2.Core.AccountTokenResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/account_tokens/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonResource.create",
+   "verb": "POST",
+   "path": "/v2/core/accounts/{}/persons",
+   "params": "V2.Core.Accounts.PersonCreateParams"
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonResource.del",
+   "verb": "DELETE",
+   "path": "/v2/core/accounts/{}/persons/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonResource.list",
+   "verb": "GET",
+   "path": "/v2/core/accounts/{}/persons",
+   "params": "V2.Core.Accounts.PersonListParams"
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/accounts/{}/persons/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonResource.update",
+   "verb": "POST",
+   "path": "/v2/core/accounts/{}/persons/{}",
+   "params": "V2.Core.Accounts.PersonUpdateParams"
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonTokenResource.create",
+   "verb": "POST",
+   "path": "/v2/core/accounts/{}/person_tokens",
+   "params": "V2.Core.Accounts.PersonTokenCreateParams"
+  },
+  {
+   "symbol": "V2.Core.Accounts.PersonTokenResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/accounts/{}/person_tokens/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.ClaimableSandboxResource.create",
+   "verb": "POST",
+   "path": "/v2/core/claimable_sandboxes",
+   "params": "V2.Core.ClaimableSandboxCreateParams"
+  },
+  {
+   "symbol": "V2.Core.ClaimableSandboxResource.renewOnboardingLink",
+   "verb": "POST",
+   "path": "/v2/core/claimable_sandboxes/{}/renew_onboarding_link",
+   "params": "V2.Core.ClaimableSandboxRenewOnboardingLinkParams"
+  },
+  {
+   "symbol": "V2.Core.ClaimableSandboxResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/claimable_sandboxes/{}",
+   "params": "V2.Core.ClaimableSandboxRetrieveParams"
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.create",
+   "verb": "POST",
+   "path": "/v2/core/event_destinations",
+   "params": "V2.Core.EventDestinationCreateParams"
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.del",
+   "verb": "DELETE",
+   "path": "/v2/core/event_destinations/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.disable",
+   "verb": "POST",
+   "path": "/v2/core/event_destinations/{}/disable",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.enable",
+   "verb": "POST",
+   "path": "/v2/core/event_destinations/{}/enable",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.list",
+   "verb": "GET",
+   "path": "/v2/core/event_destinations",
+   "params": "V2.Core.EventDestinationListParams"
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.ping",
+   "verb": "POST",
+   "path": "/v2/core/event_destinations/{}/ping",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/event_destinations/{}",
+   "params": "V2.Core.EventDestinationRetrieveParams"
+  },
+  {
+   "symbol": "V2.Core.EventDestinationResource.update",
+   "verb": "POST",
+   "path": "/v2/core/event_destinations/{}",
+   "params": "V2.Core.EventDestinationUpdateParams"
+  },
+  {
+   "symbol": "V2.Core.EventResource.list",
+   "verb": "GET",
+   "path": "/v2/core/events",
+   "params": "V2.Core.EventListParams"
+  },
+  {
+   "symbol": "V2.Core.EventResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/events/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.GbBankAccountResource.archive",
+   "verb": "POST",
+   "path": "/v2/core/vault/gb_bank_accounts/{}/archive",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.GbBankAccountResource.create",
+   "verb": "POST",
+   "path": "/v2/core/vault/gb_bank_accounts",
+   "params": "V2.Core.Vault.GbBankAccountCreateParams"
+  },
+  {
+   "symbol": "V2.Core.Vault.GbBankAccountResource.list",
+   "verb": "GET",
+   "path": "/v2/core/vault/gb_bank_accounts",
+   "params": "V2.Core.Vault.GbBankAccountListParams"
+  },
+  {
+   "symbol": "V2.Core.Vault.GbBankAccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/vault/gb_bank_accounts/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.GbBankAccountResource.unarchive",
+   "verb": "POST",
+   "path": "/v2/core/vault/gb_bank_accounts/{}/unarchive",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.archive",
+   "verb": "POST",
+   "path": "/v2/core/vault/us_bank_accounts/{}/archive",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.confirmMicrodeposits",
+   "verb": "POST",
+   "path": "/v2/core/vault/us_bank_accounts/{}/confirm_microdeposits",
+   "params": "V2.Core.Vault.UsBankAccountConfirmMicrodepositsParams"
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.create",
+   "verb": "POST",
+   "path": "/v2/core/vault/us_bank_accounts",
+   "params": "V2.Core.Vault.UsBankAccountCreateParams"
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.list",
+   "verb": "GET",
+   "path": "/v2/core/vault/us_bank_accounts",
+   "params": "V2.Core.Vault.UsBankAccountListParams"
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/core/vault/us_bank_accounts/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.sendMicrodeposits",
+   "verb": "POST",
+   "path": "/v2/core/vault/us_bank_accounts/{}/send_microdeposits",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.unarchive",
+   "verb": "POST",
+   "path": "/v2/core/vault/us_bank_accounts/{}/unarchive",
+   "params": null
+  },
+  {
+   "symbol": "V2.Core.Vault.UsBankAccountResource.update",
+   "verb": "POST",
+   "path": "/v2/core/vault/us_bank_accounts/{}",
+   "params": "V2.Core.Vault.UsBankAccountUpdateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.AdjustmentResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/adjustments",
+   "params": "V2.MoneyManagement.AdjustmentListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.AdjustmentResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/adjustments/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.FinancialAccountResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/financial_accounts",
+   "params": "V2.MoneyManagement.FinancialAccountListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.FinancialAccountResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/financial_accounts/{}",
+   "params": "V2.MoneyManagement.FinancialAccountRetrieveParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.FinancialAccountResource.update",
+   "verb": "POST",
+   "path": "/v2/money_management/financial_accounts/{}",
+   "params": "V2.MoneyManagement.FinancialAccountUpdateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.FinancialAddressResource.create",
+   "verb": "POST",
+   "path": "/v2/money_management/financial_addresses",
+   "params": "V2.MoneyManagement.FinancialAddressCreateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.FinancialAddressResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/financial_addresses",
+   "params": "V2.MoneyManagement.FinancialAddressListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.FinancialAddressResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/financial_addresses/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.InboundTransferResource.create",
+   "verb": "POST",
+   "path": "/v2/money_management/inbound_transfers",
+   "params": "V2.MoneyManagement.InboundTransferCreateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.InboundTransferResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/inbound_transfers",
+   "params": "V2.MoneyManagement.InboundTransferListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.InboundTransferResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/inbound_transfers/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundPaymentResource.cancel",
+   "verb": "POST",
+   "path": "/v2/money_management/outbound_payments/{}/cancel",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundPaymentResource.create",
+   "verb": "POST",
+   "path": "/v2/money_management/outbound_payments",
+   "params": "V2.MoneyManagement.OutboundPaymentCreateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundPaymentResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/outbound_payments",
+   "params": "V2.MoneyManagement.OutboundPaymentListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundPaymentResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/outbound_payments/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundSetupIntentResource.cancel",
+   "verb": "POST",
+   "path": "/v2/money_management/outbound_setup_intents/{}/cancel",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundSetupIntentResource.create",
+   "verb": "POST",
+   "path": "/v2/money_management/outbound_setup_intents",
+   "params": "V2.MoneyManagement.OutboundSetupIntentCreateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundSetupIntentResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/outbound_setup_intents",
+   "params": "V2.MoneyManagement.OutboundSetupIntentListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundSetupIntentResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/outbound_setup_intents/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.OutboundSetupIntentResource.update",
+   "verb": "POST",
+   "path": "/v2/money_management/outbound_setup_intents/{}",
+   "params": "V2.MoneyManagement.OutboundSetupIntentUpdateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.cancel",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_intents/{}/cancel",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.confirm",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_intents/{}/confirm",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.create",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_intents",
+   "params": "V2.MoneyManagement.PayoutIntentCreateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/payout_intents",
+   "params": "V2.MoneyManagement.PayoutIntentListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.refreshFxQuote",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_intents/{}/refresh_fx_quote",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.refreshRecipientVerification",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_intents/{}/refresh_recipient_verification",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/payout_intents/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutIntentResource.update",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_intents/{}",
+   "params": "V2.MoneyManagement.PayoutIntentUpdateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutMethodResource.archive",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_methods/{}/archive",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutMethodResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/payout_methods",
+   "params": "V2.MoneyManagement.PayoutMethodListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutMethodResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/payout_methods/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutMethodResource.unarchive",
+   "verb": "POST",
+   "path": "/v2/money_management/payout_methods/{}/unarchive",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.PayoutMethodsBankAccountSpecResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/payout_methods_bank_account_spec",
+   "params": "V2.MoneyManagement.PayoutMethodsBankAccountSpecRetrieveParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.ReceivedCreditResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/received_credits",
+   "params": "V2.MoneyManagement.ReceivedCreditListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.ReceivedCreditResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/received_credits/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.RecipientVerificationResource.acknowledge",
+   "verb": "POST",
+   "path": "/v2/money_management/recipient_verifications/{}/acknowledge",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.RecipientVerificationResource.create",
+   "verb": "POST",
+   "path": "/v2/money_management/recipient_verifications",
+   "params": "V2.MoneyManagement.RecipientVerificationCreateParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.RecipientVerificationResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/recipient_verifications/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.TestHelpers.FinancialAddressResource.credit",
+   "verb": "POST",
+   "path": "/v2/money_management/test_helpers/financial_addresses/{}/credit",
+   "params": "V2.MoneyManagement.TestHelpers.FinancialAddressCreditParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.TransactionEntryResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/transaction_entries",
+   "params": "V2.MoneyManagement.TransactionEntryListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.TransactionEntryResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/transaction_entries/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.TransactionResource.list",
+   "verb": "GET",
+   "path": "/v2/money_management/transactions",
+   "params": "V2.MoneyManagement.TransactionListParams"
+  },
+  {
+   "symbol": "V2.MoneyManagement.TransactionResource.refreshRegulatoryReceipt",
+   "verb": "POST",
+   "path": "/v2/money_management/transactions/{}/refresh_regulatory_receipt",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.TransactionResource.retrieve",
+   "verb": "GET",
+   "path": "/v2/money_management/transactions/{}",
+   "params": null
+  },
+  {
+   "symbol": "V2.MoneyManagement.TransactionResource.update",
+   "verb": "POST",
+   "path": "/v2/money_management/transactions/{}",
+   "params": "V2.MoneyManagement.TransactionUpdateParams"
+  },
+  {
+   "symbol": "V2.TestHelpers.MoneyManagementResource.recipientVerifications",
+   "verb": "POST",
+   "path": "/v2/test_helpers/money_management/recipient_verifications",
+   "params": "V2.TestHelpers.MoneyManagementRecipientVerificationsParams"
+  },
+  {
+   "symbol": "WebhookEndpointResource.create",
+   "verb": "POST",
+   "path": "/v1/webhook_endpoints",
+   "params": "WebhookEndpointCreateParams"
+  },
+  {
+   "symbol": "WebhookEndpointResource.del",
+   "verb": "DELETE",
+   "path": "/v1/webhook_endpoints/{}",
+   "params": null
+  },
+  {
+   "symbol": "WebhookEndpointResource.list",
+   "verb": "GET",
+   "path": "/v1/webhook_endpoints",
+   "params": "WebhookEndpointListParams"
+  },
+  {
+   "symbol": "WebhookEndpointResource.retrieve",
+   "verb": "GET",
+   "path": "/v1/webhook_endpoints/{}",
+   "params": "WebhookEndpointRetrieveParams"
+  },
+  {
+   "symbol": "WebhookEndpointResource.update",
+   "verb": "POST",
+   "path": "/v1/webhook_endpoints/{}",
+   "params": "WebhookEndpointUpdateParams"
+  }
+ ]
+}

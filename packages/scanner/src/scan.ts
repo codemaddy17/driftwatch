@@ -37,15 +37,15 @@ export function scan(root: string, options: ScanOptions = {}): ScanResult {
     const report = (at: ts.Node, symbol: ts.Symbol | undefined, written: boolean) => {
       for (const decl of symbol?.declarations ?? []) {
         const declFile = decl.getSourceFile().fileName;
-        const provider = owner(declFile);
-        if (!provider) continue;
-        const kind = kindOf(decl, written);
-        if (!kind) continue;
+        const described = describe(decl, owner);
+        if (!described) continue;
+        const { provider, member } = described;
+        const kind: UsageKind = member === "method" ? "call" : written ? "param" : "field";
         const { line, character } = sf.getLineAndCharacterOfPosition(at.getStart(sf));
         const site: UsageSite = {
           provider: provider.id,
           kind,
-          symbol: qualifiedName(decl),
+          symbol: described.symbol,
           file,
           line: line + 1,
           column: character + 1,
@@ -137,22 +137,58 @@ function walk(dir: string, out: string[] = []): string[] {
 function providerLookup(providers: readonly Provider[]) {
   const byPackage = new Map<string, Provider>();
   for (const p of providers) for (const pkg of p.packages) byPackage.set(pkg, p);
-  return (fileName: string): Provider | undefined => {
+  return (fileName: string): { provider: Provider; pathInPackage: string } | undefined => {
     const parts = fileName.split(/[\\/]/);
     const i = parts.lastIndexOf("node_modules");
     if (i < 0) return undefined;
     const first = parts[i + 1];
-    const name = first?.startsWith("@") ? `${first}/${parts[i + 2]}` : first;
-    return name ? byPackage.get(name) : undefined;
+    const scoped = first?.startsWith("@") ?? false;
+    const name = scoped ? `${first}/${parts[i + 2]}` : first;
+    const provider = name ? byPackage.get(name) : undefined;
+    if (!provider) return undefined;
+    return { provider, pathInPackage: parts.slice(i + (scoped ? 3 : 2)).join("/") };
   };
 }
 
-/** Methods count as calls; properties only when they belong to a data shape, not to an SDK class. */
-function kindOf(decl: ts.Declaration, written: boolean): UsageKind | undefined {
-  if (ts.isMethodDeclaration(decl) || ts.isMethodSignature(decl)) return "call";
-  if (ts.isPropertySignature(decl)) return written ? "param" : "field";
-  // Class properties such as `Stripe#customers` are SDK plumbing, not API surface.
-  return undefined;
+/** Prefixes `name` with `namespaces` unless the declaration already sits inside them. */
+function withNamespaces(namespaces: readonly string[], name: string): string {
+  if (namespaces.length === 0) return name;
+  const prefix = namespaces.join(".");
+  return name.startsWith(`${prefix}.`) ? name : `${prefix}.${name}`;
+}
+
+export interface DescribedDeclaration {
+  provider: Provider;
+  /** The name the scanner reports for this member, e.g. `Checkout.Session.url`. */
+  symbol: string;
+  member: "method" | "property";
+}
+
+/**
+ * Names an SDK declaration the way `scan` reports it, or returns undefined when it is not a
+ * provider's API surface. Exposed so other packages can enumerate an SDK's symbols.
+ */
+export function describeDeclaration(
+  decl: ts.Declaration,
+  providers: readonly Provider[] = defaultProviders,
+): DescribedDeclaration | undefined {
+  return describe(decl, providerLookup(providers));
+}
+
+function describe(decl: ts.Declaration, owner: ReturnType<typeof providerLookup>): DescribedDeclaration | undefined {
+  const owned = owner(decl.getSourceFile().fileName);
+  if (!owned) return undefined;
+  // Methods are calls. Properties count only on data shapes (interfaces), not on SDK classes:
+  // class properties such as `Stripe#customers` are plumbing, not API surface.
+  const member =
+    ts.isMethodDeclaration(decl) || ts.isMethodSignature(decl)
+      ? "method"
+      : ts.isPropertySignature(decl)
+        ? "property"
+        : undefined;
+  if (!member) return undefined;
+  const { provider, pathInPackage } = owned;
+  return { provider, member, symbol: withNamespaces(provider.namespaceOf?.(pathInPackage) ?? [], qualifiedName(decl)) };
 }
 
 function qualifiedName(decl: ts.Declaration): string {
