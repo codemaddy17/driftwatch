@@ -8,7 +8,7 @@ Dependabot tells you a version changed. Driftwatch tells you that Stripe removed
 
 ## How it works
 
-1. **Scan.** Connect a GitHub repo. Driftwatch parses it with tree-sitter and records which provider endpoints, SDK calls and response fields you use.
+1. **Scan.** Connect a GitHub repo. Driftwatch type-checks it and records which SDK methods you call, which response fields you read and which request params you send, down to the line.
 2. **Watch.** Provider OpenAPI specs, changelogs, SDK releases and deprecation notices are ingested and normalised into change records.
 3. **Match.** Each change is matched against your usage sites. Changes that don't touch your code are filtered out.
 4. **Explain.** Claude judges the impact, rates the magnitude, and drafts a patch.
@@ -20,7 +20,7 @@ Dependabot tells you a version changed. Driftwatch tells you that Stripe removed
 | --- | --- |
 | `apps/web` | Next.js marketing site and dashboard |
 | `apps/worker` | Background jobs: scan, ingest, analyse, open PRs |
-| `packages/scanner` | tree-sitter usage extractor |
+| `packages/scanner` | SDK usage extractor (TypeScript type checker for TS/JS) |
 | `packages/providers` | Per-provider change adapters |
 | `packages/analyzer` | Claude-powered impact analysis and patching |
 | `packages/db` | Postgres schema and migrations |
@@ -37,10 +37,14 @@ pnpm dev
 
 ## Roadmap
 
-- [ ] Week 1: scanner, GitHub App, schema, landing page
-- [ ] Week 2: provider change ingestion and spec diffing
-- [ ] Week 3: matching, dashboard, Slack/email alerts
-- [ ] Week 4: verified auto-PRs, launch
+- [x] Landing page
+- [x] Scanner v0: Stripe usage in TS/JS (calls, field reads, request params)
+- [ ] Stripe change ingestion: diff OpenAPI spec versions into change records
+- [ ] Matcher and `driftwatch check` CLI: end-to-end on a local repo
+- [ ] Schema, worker, GitHub App
+- [ ] Dashboard, Slack/email alerts
+- [ ] Claude impact analysis and patch drafting
+- [ ] Verified auto-PRs, OpenAI and Twilio, launch
 
 ## License
 

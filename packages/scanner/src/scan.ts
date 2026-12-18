@@ -1,0 +1,229 @@
+import fs from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+import { defaultProviders } from "./providers.ts";
+import type { Provider, ScanOptions, ScanResult, UsageKind, UsageSite } from "./types.ts";
+
+const SOURCE_EXT = /\.(?:[cm]?[jt]s|[jt]sx)$/;
+const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage"]);
+
+/**
+ * Finds every place the code under `root` uses a known provider SDK.
+ *
+ * Uses the TypeScript type checker, so a field read is attributed to the SDK only when the
+ * value's type really comes from the SDK's declarations. The SDK must be installed under
+ * `root` (or an ancestor) for its types to resolve; unresolved code yields no sites.
+ */
+export function scan(root: string, options: ScanOptions = {}): ScanResult {
+  const providers = options.providers ?? defaultProviders;
+  const absRoot = fs.realpathSync(path.resolve(root));
+  const program = createProgram(absRoot);
+  const checker = program.getTypeChecker();
+  const owner = providerLookup(providers);
+  const versions = new VersionLookup();
+
+  const seen = new Set<string>();
+  const sites: UsageSite[] = [];
+  const sdkVersions: Record<string, string> = {};
+  let filesScanned = 0;
+
+  for (const sf of program.getSourceFiles()) {
+    if (sf.isDeclarationFile || !isInside(absRoot, sf.fileName) || /[\\/]node_modules[\\/]/.test(sf.fileName)) {
+      continue;
+    }
+    filesScanned++;
+    const file = path.relative(absRoot, sf.fileName).split(path.sep).join("/");
+
+    const report = (at: ts.Node, symbol: ts.Symbol | undefined, written: boolean) => {
+      for (const decl of symbol?.declarations ?? []) {
+        const declFile = decl.getSourceFile().fileName;
+        const provider = owner(declFile);
+        if (!provider) continue;
+        const kind = kindOf(decl, written);
+        if (!kind) continue;
+        const { line, character } = sf.getLineAndCharacterOfPosition(at.getStart(sf));
+        const site: UsageSite = {
+          provider: provider.id,
+          kind,
+          symbol: qualifiedName(decl),
+          file,
+          line: line + 1,
+          column: character + 1,
+        };
+        const key = `${site.line}:${site.column}:${site.kind}:${site.symbol}`;
+        if (seen.has(file + key)) continue;
+        seen.add(file + key);
+        sites.push(site);
+        const version = versions.of(declFile);
+        if (version && !sdkVersions[provider.id]) sdkVersions[provider.id] = version;
+      }
+    };
+
+    const visit = (node: ts.Node): void => {
+      if (ts.isPropertyAccessExpression(node)) {
+        report(node.name, checker.getSymbolAtLocation(node.name), false);
+      } else if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
+        report(node.argumentExpression, checker.getSymbolAtLocation(node.argumentExpression), false);
+      } else if (ts.isObjectBindingPattern(node)) {
+        const type = checker.getTypeAtLocation(node);
+        for (const el of node.elements) {
+          const nameNode = el.propertyName ?? el.name;
+          const name = staticName(nameNode);
+          if (name === undefined) continue;
+          for (const prop of propertiesNamed(checker, type, name)) report(nameNode, prop, false);
+        }
+      } else if (ts.isObjectLiteralExpression(node)) {
+        const contextual = checker.getContextualType(node);
+        if (contextual) {
+          for (const member of node.properties) {
+            if (!member.name) continue;
+            const name = staticName(member.name);
+            if (name === undefined) continue;
+            for (const prop of propertiesNamed(checker, contextual, name)) report(member.name, prop, true);
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+  }
+
+  sites.sort(
+    (a, b) =>
+      cmp(a.file, b.file) || a.line - b.line || a.column - b.column || cmp(a.kind, b.kind) || cmp(a.symbol, b.symbol),
+  );
+  return { root: absRoot, filesScanned, sdkVersions, sites };
+}
+
+function createProgram(root: string): ts.Program {
+  const configPath = path.join(root, "tsconfig.json");
+  if (fs.existsSync(configPath)) {
+    const parsed = ts.getParsedCommandLineOfConfigFile(
+      configPath,
+      { noEmit: true },
+      { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} },
+    );
+    // A solution-style tsconfig ("files": [] plus references) lists no files: fall back to a walk.
+    if (parsed && parsed.fileNames.length > 0) {
+      return ts.createProgram({ rootNames: parsed.fileNames, options: parsed.options });
+    }
+  }
+  return ts.createProgram({
+    rootNames: walk(root),
+    options: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      allowJs: true,
+      jsx: ts.JsxEmit.Preserve,
+      noEmit: true,
+      skipLibCheck: true,
+    },
+  });
+}
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) walk(path.join(dir, entry.name), out);
+    } else if (entry.isFile() && SOURCE_EXT.test(entry.name) && !entry.name.endsWith(".d.ts")) {
+      out.push(path.join(dir, entry.name));
+    }
+  }
+  return out;
+}
+
+/** Maps a declaration file to the provider whose package it belongs to, by its innermost node_modules segment. */
+function providerLookup(providers: readonly Provider[]) {
+  const byPackage = new Map<string, Provider>();
+  for (const p of providers) for (const pkg of p.packages) byPackage.set(pkg, p);
+  return (fileName: string): Provider | undefined => {
+    const parts = fileName.split(/[\\/]/);
+    const i = parts.lastIndexOf("node_modules");
+    if (i < 0) return undefined;
+    const first = parts[i + 1];
+    const name = first?.startsWith("@") ? `${first}/${parts[i + 2]}` : first;
+    return name ? byPackage.get(name) : undefined;
+  };
+}
+
+/** Methods count as calls; properties only when they belong to a data shape, not to an SDK class. */
+function kindOf(decl: ts.Declaration, written: boolean): UsageKind | undefined {
+  if (ts.isMethodDeclaration(decl) || ts.isMethodSignature(decl)) return "call";
+  if (ts.isPropertySignature(decl)) return written ? "param" : "field";
+  // Class properties such as `Stripe#customers` are SDK plumbing, not API surface.
+  return undefined;
+}
+
+function qualifiedName(decl: ts.Declaration): string {
+  const parts: string[] = [];
+  const own = ts.getNameOfDeclaration(decl);
+  if (own) parts.push(own.getText());
+  for (let n: ts.Node = decl.parent; !ts.isSourceFile(n); n = n.parent) {
+    if (
+      (ts.isInterfaceDeclaration(n) ||
+        ts.isClassDeclaration(n) ||
+        ts.isModuleDeclaration(n) ||
+        ts.isTypeAliasDeclaration(n)) &&
+      n.name
+    ) {
+      parts.push(n.name.getText());
+    }
+  }
+  return parts.reverse().join(".");
+}
+
+function propertiesNamed(checker: ts.TypeChecker, type: ts.Type, name: string): ts.Symbol[] {
+  const t = checker.getNonNullableType(type);
+  const members = t.isUnion() ? t.types : [t];
+  const out: ts.Symbol[] = [];
+  for (const m of members) {
+    const prop = checker.getPropertyOfType(m, name);
+    if (prop && !out.includes(prop)) out.push(prop);
+  }
+  return out;
+}
+
+function staticName(node: ts.Node): string | undefined {
+  if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) return node.text;
+  if (ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) return node.text;
+  return undefined;
+}
+
+/** Finds the version of the package that owns a declaration file, from its nearest package.json. */
+class VersionLookup {
+  private cache = new Map<string, string | undefined>();
+
+  of(fileName: string): string | undefined {
+    // Climb to the package root: node_modules/<pkg> or node_modules/@scope/<pkg>.
+    const isPackageRoot = (d: string) => {
+      const parent = path.dirname(d);
+      if (path.basename(parent) === "node_modules") return true;
+      return path.basename(parent).startsWith("@") && path.basename(path.dirname(parent)) === "node_modules";
+    };
+    let dir = path.dirname(fileName);
+    while (!isPackageRoot(dir)) {
+      const parent = path.dirname(dir);
+      if (parent === dir) return undefined;
+      dir = parent;
+    }
+    if (this.cache.has(dir)) return this.cache.get(dir);
+    let version: string | undefined;
+    try {
+      version = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).version;
+    } catch {
+      version = undefined;
+    }
+    this.cache.set(dir, version);
+    return version;
+  }
+}
+
+function isInside(root: string, file: string): boolean {
+  const rel = path.relative(root, file);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
