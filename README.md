@@ -21,7 +21,8 @@ Dependabot tells you a version changed. Driftwatch tells you that Stripe removed
 | `apps/web` | Next.js marketing site and dashboard |
 | `apps/worker` | Background jobs: scan, ingest, analyse, open PRs |
 | `packages/scanner` | SDK usage extractor (TypeScript type checker for TS/JS) |
-| `packages/providers` | Per-provider change adapters |
+| `packages/providers` | Per-provider change detection (Stripe OpenAPI diffs) |
+| `packages/core` | Matching, `check()` and the `driftwatch` CLI |
 | `packages/analyzer` | Claude-powered impact analysis and patching |
 | `packages/db` | Postgres schema and migrations |
 | `packages/ui` | Design tokens and shared components |
@@ -35,12 +36,35 @@ pnpm install
 pnpm dev
 ```
 
+## Try it on a repo
+
+```bash
+pnpm --filter @driftwatch/core driftwatch check /path/to/your/app
+```
+
+```
+Stripe v2442 (2026-08-26.dahlia) -> v2608 (2026-12-16.endive)
+stripe@22.6.2, 11 usage sites in /path/to/your/app
+
+65 breaking changes upstream; 2 reach this code (2 lines):
+
+  param removed: POST /v1/payment_intents: payment_method_types is no longer accepted
+    src/payments.ts:9:5  PaymentIntentCreateParams.payment_method_types
+
+  param type changed: POST /v1/subscriptions/{subscription_exposed_id}: billing_cycle_anchor changed type: string -> object
+    src/payments.ts:16:56  SubscriptionUpdateParams.billing_cycle_anchor
+```
+
+`--from` defaults to the spec version your installed `stripe` package was built from, `--to` to
+the latest. Exit status is 1 when anything is affected, so it can gate CI. The repo's
+dependencies must be installed.
+
 ## Roadmap
 
 - [x] Landing page
 - [x] Scanner v0: Stripe usage in TS/JS (calls, field reads, request params)
-- [ ] Stripe change ingestion: diff OpenAPI spec versions into change records
-- [ ] Matcher and `driftwatch check` CLI: end-to-end on a local repo
+- [x] Stripe change detection: diff OpenAPI spec versions into change records
+- [x] Matcher and `driftwatch check` CLI: end-to-end on a local repo
 - [ ] Schema, worker, GitHub App
 - [ ] Dashboard, Slack/email alerts
 - [ ] Claude impact analysis and patch drafting

@@ -1,0 +1,28 @@
+{
+  "name": "@driftwatch/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Matches provider changes to a repo's SDK usage sites, and the driftwatch CLI.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "driftwatch": "./src/cli.ts"
+  },
+  "scripts": {
+    "driftwatch": "node src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@driftwatch/providers": "workspace:*",
+    "@driftwatch/scanner": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "stripe": "23.3.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
