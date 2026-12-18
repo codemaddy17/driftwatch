@@ -134,7 +134,7 @@ describe("diffStripeSpecs", () => {
     expect(required.location).toBe("POST /v1/customers: name");
     expect(required.detail).toMatch(/name/);
     const retyped = changes.find((c) => c.kind === "field_type_changed")!;
-    expect(retyped.detail).toBe("number -> string");
+    expect(retyped.detail).toBe("coupon.percent_off changed type: number -> string");
   });
 
   it("doesn't report a field becoming expandable: the API still returns the ID unless asked", () => {
@@ -150,7 +150,7 @@ describe("diffStripeSpecs", () => {
     });
     const changes = diffStripeSpecs(spec("a"), next, methods).changes;
     expect(changes.map((c) => `${c.kind} ${c.symbols[0]} ${c.detail}`)).toEqual([
-      "param_type_changed CustomerCreateParams.tax_exempt string -> object",
+      "param_type_changed CustomerCreateParams.tax_exempt POST /v1/customers: tax_exempt changed type: string -> object",
     ]);
   });
 

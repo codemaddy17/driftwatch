@@ -12,7 +12,7 @@ pnpm --filter @driftwatch/providers stripe-diff v2516 v2517
 param_removed        PaymentIntentCreateParams.payment_method_types
                      POST /v1/payment_intents: payment_method_types is no longer accepted
 param_type_changed   SubscriptionUpdateParams.billing_cycle_anchor
-                     string -> object
+                     POST /v1/subscriptions/{subscription_exposed_id}: billing_cycle_anchor changed type: string -> object
 ```
 
 ## Stripe
