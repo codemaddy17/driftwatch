@@ -47,7 +47,7 @@ export function diffFlat(a: FlatSpec, b: FlatSpec): Change[] {
       if (hasAncestor(f.location, removedFields)) continue;
       add({ kind: "field_removed", affects: "field", symbols, location: f.location, detail: `${f.location} was removed` });
     } else if (next.sig !== f.sig && !onlyBecameExpandable(f.sig, next.sig)) {
-      add({ kind: "field_type_changed", affects: "field", symbols, location: f.location, detail: `${f.sig} -> ${next.sig}` });
+      add({ kind: "field_type_changed", affects: "field", symbols, location: f.location, detail: `${f.location} changed type: ${f.sig} -> ${next.sig}` });
     } else if (!f.optional && next.optional) {
       add({
         kind: "field_now_optional",
@@ -70,7 +70,7 @@ export function diffFlat(a: FlatSpec, b: FlatSpec): Change[] {
       if (hasAncestor(p.location, removedParams)) continue;
       add({ kind: "param_removed", affects: "param", symbols, location: p.location, detail: `${p.location} is no longer accepted` });
     } else if (next.sig !== p.sig) {
-      add({ kind: "param_type_changed", affects: "param", symbols, location: p.location, detail: `${p.sig} -> ${next.sig}` });
+      add({ kind: "param_type_changed", affects: "param", symbols, location: p.location, detail: `${p.location} changed type: ${p.sig} -> ${next.sig}` });
     }
   }
 
