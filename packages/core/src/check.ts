@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { diffStripeSpecs, fetchStripeSpec, type StripeSpec } from "@driftwatch/providers";
+import {
+  diffStripeSpecs,
+  fetchStripeSpec,
+  latestStripeTag,
+  stripeTagForApiVersion,
+  type StripeSpec,
+} from "@driftwatch/providers";
 import { scan } from "@driftwatch/scanner";
 import { match, type Finding } from "./match.ts";
 
@@ -22,6 +28,8 @@ export interface CheckResult {
   from: { tag: string; version: string };
   to: { tag: string; version: string };
   sitesScanned: number;
+  /** Imports that didn't resolve; Stripe usage behind them is invisible (see ScanResult). */
+  unresolvedImports: string[];
   /** Breaking changes between the two specs, whether or not they reach the repo. */
   upstreamChanges: number;
   /** The ones that reach the repo, with the lines they reach. */
@@ -34,13 +42,14 @@ export async function check(root: string, options: CheckOptions = {}): Promise<C
   const scanned = scan(root);
   const sites = scanned.sites.filter((s) => s.provider === "stripe");
   if (sites.length === 0) {
-    throw new Error(
-      `No Stripe SDK usage found under ${scanned.root}. Is the stripe package installed (node_modules) and imported?`,
-    );
+    const hint = scanned.unresolvedImports.length
+      ? ` ${scanned.unresolvedImports.length} imports didn't resolve; install the repo's dependencies.`
+      : " Is the stripe package installed (node_modules) and imported?";
+    throw new Error(`No Stripe SDK usage found under ${scanned.root}.${hint}`);
   }
 
-  const fromTag = options.from ?? installedSpecTag(scanned.root);
   const toTag = options.to ?? (await latestStripeTag());
+  const fromTag = options.from ?? (await installedSpecTag(scanned.root, { latest: toTag, loadSpec }));
   const [a, b] = await Promise.all([loadSpec(fromTag), loadSpec(toTag)]);
   const diff = diffStripeSpecs(a, b);
 
@@ -51,34 +60,51 @@ export async function check(root: string, options: CheckOptions = {}): Promise<C
     from: { tag: fromTag, version: diff.from },
     to: { tag: toTag, version: diff.to },
     sitesScanned: sites.length,
+    unresolvedImports: scanned.unresolvedImports,
     upstreamChanges: diff.changes.length,
     findings: match(diff.changes, sites),
   };
 }
 
-/** The stripe/openapi tag (`v2602`) recorded in the OPENAPI_VERSION file of the stripe package `root` resolves. */
-export function installedSpecTag(root: string): string {
+/**
+ * The stripe/openapi tag the stripe package resolved from `root` was generated from. stripe-node
+ * v18+ records it in OPENAPI_VERSION; older releases record only the API version they pin
+ * (`2023-10-16`), which is mapped to the last tag published for it.
+ */
+export async function installedSpecTag(
+  root: string,
+  options: { latest?: string; loadSpec?: (tag: string) => Promise<StripeSpec> } = {},
+): Promise<string> {
+  const pkg = stripePackageRoot(root);
+  const openapi = path.join(pkg, "OPENAPI_VERSION");
+  if (fs.existsSync(openapi)) return fs.readFileSync(openapi, "utf8").trim();
+  const apiVersion = pinnedApiVersion(pkg);
+  if (!apiVersion) throw new Error(`Can't tell which API version the installed stripe package targets; pass --from.`);
+  return stripeTagForApiVersion(apiVersion, options);
+}
+
+function stripePackageRoot(root: string): string {
   let dir: string;
   try {
     dir = path.dirname(createRequire(path.join(root, "noop.js")).resolve("stripe"));
   } catch {
     throw new Error(`Can't resolve the stripe package from ${root}; install dependencies or pass --from.`);
   }
-  for (; ; dir = path.dirname(dir)) {
-    const file = path.join(dir, "OPENAPI_VERSION");
-    if (fs.existsSync(file)) return fs.readFileSync(file, "utf8").trim();
-    if (path.basename(dir) === "stripe" || path.dirname(dir) === dir) break;
+  for (; path.dirname(dir) !== dir; dir = path.dirname(dir)) {
+    const manifest = path.join(dir, "package.json");
+    if (fs.existsSync(manifest) && JSON.parse(fs.readFileSync(manifest, "utf8")).name === "stripe") return dir;
   }
-  throw new Error(`The installed stripe package has no OPENAPI_VERSION file; pass --from.`);
+  throw new Error(`Can't find the stripe package root above ${root}; pass --from.`);
 }
 
-/** The newest stripe/openapi release tag. GitHub lists them newest first. */
-export async function latestStripeTag(): Promise<string> {
-  const res = await fetch("https://api.github.com/repos/stripe/openapi/tags?per_page=100", {
-    headers: { accept: "application/vnd.github+json", "user-agent": "driftwatch" },
-  });
-  if (!res.ok) throw new Error(`Listing stripe/openapi tags failed (${res.status}); pass --to.`);
-  const tags = ((await res.json()) as { name: string }[]).map((t) => t.name).filter((n) => /^v\d+$/.test(n));
-  if (tags.length === 0) throw new Error("No stripe/openapi release tags found; pass --to.");
-  return tags.reduce((best, t) => (Number(t.slice(1)) > Number(best.slice(1)) ? t : best));
+/** `ApiVersion = '2023-10-16'` in the SDK's compiled apiVersion module, or its typings. */
+function pinnedApiVersion(pkg: string): string | undefined {
+  const candidates = ["cjs/apiVersion.js", "esm/apiVersion.js", "lib/apiVersion.js", "types/lib.d.ts"];
+  for (const rel of candidates) {
+    const file = path.join(pkg, rel);
+    if (!fs.existsSync(file)) continue;
+    const m = /(?:ApiVersion|LatestApiVersion)\s*=\s*['"]([0-9]{4}-[0-9]{2}-[0-9]{2}[^'"]*)['"]/.exec(fs.readFileSync(file, "utf8"));
+    if (m) return m[1];
+  }
+  return undefined;
 }

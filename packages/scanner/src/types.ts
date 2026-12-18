@@ -7,6 +7,10 @@ export interface Provider {
    * reuse a type name across sub-packages. Given a path relative to the package root.
    */
   namespaceOf?: (pathInPackage: string) => readonly string[];
+  /** Rewrites a qualified symbol into the provider's canonical spelling. */
+  normalize?: (symbol: string) => string;
+  /** True for a property, given its declared type's text, that is SDK plumbing rather than API data. */
+  isPlumbing?: (typeText: string) => boolean;
 }
 
 /**
@@ -40,6 +44,12 @@ export interface ScanResult {
   sdkVersions: Record<string, string>;
   /** Sorted by file, line, column, kind, symbol. */
   sites: UsageSite[];
+  /**
+   * Module specifiers imported by scanned code that didn't resolve to typed code, sorted.
+   * Values from them are `any`, so SDK usage reached through them can't be seen: usually
+   * dependencies (or workspace packages) that aren't installed.
+   */
+  unresolvedImports: string[];
 }
 
 export interface ScanOptions {

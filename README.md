@@ -55,8 +55,8 @@ stripe@22.6.2, 11 usage sites in /path/to/your/app
     src/payments.ts:16:56  SubscriptionUpdateParams.billing_cycle_anchor
 ```
 
-`--from` defaults to the spec version your installed `stripe` package was built from, `--to` to
-the latest. Exit status is 1 when anything is affected, so it can gate CI. The repo's
+`--from` defaults to the spec version your installed `stripe` package was built from (for
+stripe-node before v18, the last spec for the API version it pins), `--to` to the latest. Exit status is 1 when anything is affected, so it can gate CI. The repo's
 dependencies must be installed.
 
 ## Roadmap

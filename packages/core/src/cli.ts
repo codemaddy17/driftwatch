@@ -52,6 +52,16 @@ async function main(argv: string[]): Promise<number> {
   }
 
   process.stdout.write(values.json ? JSON.stringify(result, null, 2) + "\n" : render(result));
+  // Packages first: a missing package is the actionable part, generated relative files follow from it.
+  const isRelative = (s: string) => s.startsWith(".") || s.startsWith("/");
+  const missing = [...result.unresolvedImports].sort((a, b) => Number(isRelative(a)) - Number(isRelative(b)));
+  if (missing.length > 0) {
+    const some = missing.slice(0, 5).join(", ") + (missing.length > 5 ? ", ..." : "");
+    process.stderr.write(
+      `\nwarning: ${missing.length} import${missing.length === 1 ? "" : "s"} didn't resolve (${some}).\n` +
+        `Stripe usage reached through them can't be seen; install the repo's dependencies for a complete check.\n`,
+    );
+  }
   return result.findings.length > 0 ? 1 : 0;
 }
 

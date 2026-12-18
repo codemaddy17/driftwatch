@@ -25,12 +25,20 @@ to the declaration it refers to. If that declaration lives in a provider's packa
 Symbols are named after the SDK's own declarations, which Stripe generates from its OpenAPI
 spec. `Customer.email` corresponds to the `email` property of the `customer` schema.
 
+stripe-node has had two type layouts. Up to v17 everything sits inside
+`declare module 'stripe' { namespace Stripe { ... } }`, with plural resource classes
+(`CustomersResource`). v18+ generates one file per resource (`CustomerResource`). Symbols are
+normalised to the v18+ names, and the ~200 typed events (`CustomerCreatedEvent.type`) collapse to
+`Event.type`, so changes match code on any SDK version.
+
 The scanner pins `typescript@~5.9`. TypeScript 7 replaced the in-process compiler API that this
 relies on.
 
 ## Limits
 
-- The repo's dependencies must be installed, since SDK types come from `node_modules`.
+- The repo's dependencies must be installed, since SDK types come from `node_modules`. Imports that
+  don't resolve are listed in `unresolvedImports`. Usage behind them is invisible, for example a
+  shared Stripe client imported from an uninstalled workspace package.
 - Values typed `any` aren't tracked, for example an untyped `JSON.parse(req.body)` webhook payload.
   Code that casts to an SDK type (`event.data.object as Stripe.Invoice`) is tracked.
 - Only the root `tsconfig.json` is used. Solution-style configs, and repos without one, fall back
