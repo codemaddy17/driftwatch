@@ -44,6 +44,11 @@ describe("scan: stripe-basic", () => {
     expect(result.sdkVersions).toEqual({ stripe: "23.3.0" });
   });
 
+  it("lists imports it couldn't resolve, since usage behind them is invisible", () => {
+    // Stylesheets and other assets are not code and aren't listed.
+    expect(result.unresolvedImports).toEqual(["@acme/not-installed"]);
+  });
+
   it("reports 1-based columns pointing at the member name", () => {
     const email = result.sites.find((s) => s.symbol === "Customer.email");
     // `  return customer.email;` -> `email` starts at column 19

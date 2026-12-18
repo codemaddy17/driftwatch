@@ -25,6 +25,7 @@ export function scan(root: string, options: ScanOptions = {}): ScanResult {
   const seen = new Set<string>();
   const sites: UsageSite[] = [];
   const sdkVersions: Record<string, string> = {};
+  const unresolved = new Set<string>();
   let filesScanned = 0;
 
   for (const sf of program.getSourceFiles()) {
@@ -60,6 +61,10 @@ export function scan(root: string, options: ScanOptions = {}): ScanResult {
     };
 
     const visit = (node: ts.Node): void => {
+      const specifier = moduleSpecifierOf(node);
+      if (specifier && !ASSET.test(specifier.text) && !checker.getSymbolAtLocation(specifier)) {
+        unresolved.add(specifier.text);
+      }
       if (ts.isPropertyAccessExpression(node)) {
         report(node.name, checker.getSymbolAtLocation(node.name), false);
       } else if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
@@ -92,7 +97,26 @@ export function scan(root: string, options: ScanOptions = {}): ScanResult {
     (a, b) =>
       cmp(a.file, b.file) || a.line - b.line || a.column - b.column || cmp(a.kind, b.kind) || cmp(a.symbol, b.symbol),
   );
-  return { root: absRoot, filesScanned, sdkVersions, sites };
+  return { root: absRoot, filesScanned, sdkVersions, sites, unresolvedImports: [...unresolved].sort() };
+}
+
+const ASSET = /\.(?:css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|md|mdx|html|txt|wasm)(?:\?.*)?$/;
+
+/** The string naming a module in `import`/`export ... from`, `require()` or `import()`. */
+function moduleSpecifierOf(node: ts.Node): ts.StringLiteralLike | undefined {
+  if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
+    return ts.isStringLiteralLike(node.moduleSpecifier) ? node.moduleSpecifier : undefined;
+  }
+  if (
+    ts.isCallExpression(node) &&
+    (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+      (ts.isIdentifier(node.expression) && node.expression.text === "require")) &&
+    node.arguments.length === 1 &&
+    ts.isStringLiteralLike(node.arguments[0]!)
+  ) {
+    return node.arguments[0];
+  }
+  return undefined;
 }
 
 function createProgram(root: string): ts.Program {
@@ -188,7 +212,11 @@ function describe(decl: ts.Declaration, owner: ReturnType<typeof providerLookup>
         : undefined;
   if (!member) return undefined;
   const { provider, pathInPackage } = owned;
-  return { provider, member, symbol: withNamespaces(provider.namespaceOf?.(pathInPackage) ?? [], qualifiedName(decl)) };
+  if (ts.isPropertySignature(decl) && decl.type && provider.isPlumbing?.(decl.type.getText())) {
+    return undefined;
+  }
+  const qualified = withNamespaces(provider.namespaceOf?.(pathInPackage) ?? [], qualifiedName(decl));
+  return { provider, member, symbol: provider.normalize?.(qualified) ?? qualified };
 }
 
 function qualifiedName(decl: ts.Declaration): string {
@@ -203,6 +231,8 @@ function qualifiedName(decl: ts.Declaration): string {
         ts.isTypeAliasDeclaration(n)) &&
       n.name
     ) {
+      // `declare module 'stripe'` is named by a string literal: keep its text, quotes included,
+      // so providers can recognise and strip it.
       parts.push(n.name.getText());
     }
   }
