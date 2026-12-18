@@ -33,6 +33,13 @@ describe("match", () => {
     expect(match([removed], [site("field", "CustomerCreateParams.email")])).toEqual([]);
   });
 
+  it("matches a response-field change against code that builds that object, not just code that reads it", () => {
+    // e.g. `const price: Stripe.Price = { product: "prod_1", ... }` in a mock or a mapper
+    const removed = change("field_removed", "field", "Price.product");
+    const built = { ...site("param", "Price.product"), line: 2 };
+    expect(match([removed], [built])).toEqual([{ change: removed, sites: [built] }]);
+  });
+
   it("matches a newly required param against every call of its method", () => {
     const required = change("param_now_required", "call", "CustomerResource.create");
     const calls = [site("call", "CustomerResource.create", 1), site("call", "CustomerResource.create", 9)];

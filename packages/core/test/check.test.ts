@@ -57,6 +57,7 @@ describe("check", () => {
     expect(result.to).toEqual({ tag: "v2", version: "2026-02-01.new" });
     expect(result.sdkVersion).toBe("23.3.0");
     expect(result.upstreamChanges).toBe(3);
+    expect(result.unresolvedImports).toEqual([]);
     expect(
       result.findings.map((f) => `${f.change.kind}: ${f.sites.map((s) => `${s.file}:${s.line}`).join(" ")}`),
     ).toEqual(["field_removed: src/billing.ts:7", "param_now_required: src/billing.ts:6"]);
