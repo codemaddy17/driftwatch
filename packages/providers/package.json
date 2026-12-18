@@ -1,0 +1,24 @@
+{
+  "name": "@driftwatch/providers",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Per-provider change detection: turns API spec versions into change records keyed by SDK symbol.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check-symbols": "node scripts/check-symbols.ts",
+    "gen-stripe-methods": "node scripts/gen-stripe-methods.ts",
+    "stripe-diff": "node scripts/stripe-diff.ts"
+  },
+  "devDependencies": {
+    "@driftwatch/scanner": "workspace:*",
+    "@types/node": "^26.6.11",
+    "stripe": "23.3.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

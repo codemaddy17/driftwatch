@@ -216,6 +216,24 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/providers:
+    devDependencies:
+      '@driftwatch/scanner':
+        specifier: workspace:*
+        version: link:../scanner
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      stripe:
+        specifier: 23.3.0
+        version: 23.3.0(@types/node@26.6.11)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.4(@types/node@26.6.11))
+
   packages/scanner:
     dependencies:
       typescript:
