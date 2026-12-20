@@ -51,7 +51,7 @@ export function Line252() {
       block.current!.style.transform = `translate(${x * z}px, ${y * z}px) scale(${k ** z})`;
       const el = root.current!;
       el.style.setProperty("--title", String(1 - clamp((p - 0.04) / 0.08)));
-      el.style.setProperty("--rest", String(1 - clamp((z - 0.55) / 0.35)));
+      el.style.setProperty("--rest", String(1 - clamp((z - 0.25) / 0.45)));
       el.style.setProperty("--split", String(ease(clamp((p - 0.56) / 0.22))));
       el.toggleAttribute("data-broken", p > 0.61);
     },

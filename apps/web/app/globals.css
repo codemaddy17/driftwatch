@@ -1,9 +1,11 @@
 /* Driftwatch. One tomato ground from top to bottom. Maroon for words and for anything solid;
-   pale pink only on maroon, and inside broken things. */
+   pale pink marks the lines that hit you, and the inside of broken things. */
 :root {
   --tomato: #ff3d22;
   --maroon: #36030d;
   --pink: #ffd3d6;
+  /* Cast by solid things onto the red, like the letters do. */
+  --cast: 0 2.5rem 3rem -1.25rem rgb(54 3 13 / 0.5);
 
   --font-head: var(--font-anybody), sans-serif;
   --font-text: var(--font-schibsted), sans-serif;

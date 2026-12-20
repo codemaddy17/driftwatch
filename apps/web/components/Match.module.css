@@ -1,5 +1,5 @@
 .section {
-  --row: clamp(1.75rem, 4.6svh, 2.75rem);
+  --row: clamp(2rem, 6.2svh, 3.75rem);
   position: relative;
   z-index: 1;
   background: var(--tomato);
@@ -7,8 +7,8 @@
 
 .pin {
   display: grid;
-  gap: 2rem;
-  padding: clamp(4rem, 9svh, 6rem) var(--gutter) 2rem;
+  gap: clamp(1.25rem, 3svh, 2rem);
+  padding: clamp(3.5rem, 7svh, 5rem) var(--gutter) clamp(1.5rem, 4svh, 2.5rem);
 }
 
 .h2 {
@@ -31,8 +31,8 @@
 
 .col h3 {
   padding-bottom: 0.75rem;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  font-weight: 700;
 }
 
 .window {
@@ -48,7 +48,7 @@
   font-family: var(--font-code);
   font-weight: 500;
   font-stretch: 75%;
-  font-size: clamp(0.8125rem, 1.5vw, 1.375rem);
+  font-size: clamp(0.875rem, 1.95vw, 2rem);
   line-height: var(--row);
   white-space: nowrap;
 }
@@ -59,7 +59,9 @@
 }
 
 .foot {
-  max-width: 44rem;
+  max-width: 46rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
 }
 
 /* Reduced motion: no travel, so bring the shared name to the top of each list. */
@@ -69,8 +71,7 @@
 }
 
 .section:not([data-live]) li[data-hit] {
-  background: var(--maroon);
-  color: var(--pink);
+  background: var(--pink);
 }
 
 .section[data-live] {
@@ -99,14 +100,11 @@
 
 /* The moment both lists stop on the same name. */
 .section[data-live] li[data-hit] {
-  transition:
-    background-color 120ms linear,
-    color 120ms linear;
+  transition: background-color 120ms linear;
 }
 
 .section[data-live][data-locked] li[data-hit] {
-  background: var(--maroon);
-  color: var(--pink);
+  background: var(--pink);
 }
 
 @media (min-width: 56rem) {

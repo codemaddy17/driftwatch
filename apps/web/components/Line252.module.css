@@ -15,17 +15,31 @@
 }
 
 .code {
+  position: relative;
+  width: 100%;
   margin: 0;
-  padding: 0;
+  padding: clamp(1.25rem, 3.2vw, 3rem);
   list-style: none;
   font-family: var(--font-code);
   font-weight: 500;
   font-stretch: 75%;
-  font-size: clamp(0.6875rem, 3.3vw, 2.25rem);
-  line-height: 1.9;
+  font-size: clamp(0.625rem, min(3.1vw, 4.6svh), 2.75rem);
+  line-height: 1.75;
+}
+
+/* The slab is its own layer, so it can clear while the hit keeps growing. */
+.code::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--maroon);
+  box-shadow: var(--cast);
+  opacity: var(--rest, 1);
 }
 
 .code li {
+  position: relative;
+  color: var(--pink);
   display: flex;
   white-space: pre;
 }
@@ -39,15 +53,15 @@
   position: relative;
   display: inline-block;
   font-weight: 700;
-  color: var(--pink);
+  color: var(--maroon);
 }
 
-/* The value sits on its own maroon plate, so there is something solid to tear. */
+/* The hit is a pale plate, the same as the two that stop in the opening. */
 .ghost,
 .top,
 .bottom {
   padding: 0 0.35em;
-  background: var(--maroon);
+  background: var(--pink);
 }
 
 .token {
@@ -101,7 +115,7 @@
 }
 
 .section[data-live] .code {
-  justify-self: start;
+  align-self: center;
 }
 
 .section[data-live] .ghost {
