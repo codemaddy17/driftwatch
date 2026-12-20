@@ -1,8 +1,7 @@
 .section {
   position: relative;
   z-index: 1;
-  background: var(--maroon);
-  color: var(--pink);
+  background: var(--tomato);
 }
 
 .pin {
@@ -20,6 +19,7 @@
   padding: 0;
   list-style: none;
   font-family: var(--font-code);
+  font-weight: 500;
   font-stretch: 75%;
   font-size: clamp(0.6875rem, 3.3vw, 2.25rem);
   line-height: 1.9;
@@ -33,14 +33,25 @@
 .n {
   width: 3.25em;
   flex: none;
-  color: var(--dusk);
 }
 
 .token {
   position: relative;
   display: inline-block;
   font-weight: 700;
-  color: var(--hot);
+  color: var(--pink);
+}
+
+/* The value sits on its own maroon plate, so there is something solid to tear. */
+.ghost,
+.top,
+.bottom {
+  padding: 0 0.35em;
+  background: var(--maroon);
+}
+
+.token {
+  margin-left: -0.35em;
 }
 
 .ghost {
@@ -58,7 +69,6 @@
   font-stretch: 60%;
   font-size: min(21vw, 46svh);
   line-height: 0.85;
-  color: var(--tomato);
 }
 
 .why {

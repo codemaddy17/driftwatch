@@ -1,12 +1,9 @@
-/* Driftwatch. One hot set: tomato ground, red enamel letters, maroon for words, and a pale
-   pink that is only the inside of broken things. */
+/* Driftwatch. One tomato ground from top to bottom. Maroon for words and for anything solid;
+   pale pink only on maroon, and inside broken things. */
 :root {
   --tomato: #ff3d22;
-  --maroon: #4a0614;
+  --maroon: #36030d;
   --pink: #ffd3d6;
-  --rose: #9a3a48;
-  --dusk: #c07681;
-  --hot: #ff8a78;
 
   --font-head: var(--font-anybody), sans-serif;
   --font-text: var(--font-schibsted), sans-serif;
@@ -33,6 +30,7 @@ body {
   color: var(--maroon);
   font-family: var(--font-text);
   font-size: 1.0625rem;
+  font-weight: 500;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }

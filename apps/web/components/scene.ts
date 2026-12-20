@@ -35,7 +35,7 @@ interface Letter {
 
 const GLYPHS = glyphs.glyphs as Record<string, Glyph>;
 const TOMATO = "#ff3d22";
-const MAROON = "#4a0614";
+const MAROON = "#36030d";
 const PINK = "#ffd3d6";
 const ENAMEL = "#c4001f";
 

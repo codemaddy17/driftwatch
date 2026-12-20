@@ -2,8 +2,7 @@
   --row: clamp(1.75rem, 4.6svh, 2.75rem);
   position: relative;
   z-index: 1;
-  background: var(--pink);
-  color: var(--maroon);
+  background: var(--tomato);
 }
 
 .pin {
@@ -47,20 +46,16 @@
   padding: 0;
   list-style: none;
   font-family: var(--font-code);
+  font-weight: 500;
   font-stretch: 75%;
   font-size: clamp(0.8125rem, 1.5vw, 1.375rem);
   line-height: var(--row);
   white-space: nowrap;
 }
 
-.window li {
-  color: var(--rose);
-}
-
 .window li[data-hit] {
   order: -1;
   font-weight: 700;
-  color: var(--maroon);
 }
 
 .foot {
@@ -74,7 +69,8 @@
 }
 
 .section:not([data-live]) li[data-hit] {
-  background: var(--tomato);
+  background: var(--maroon);
+  color: var(--pink);
 }
 
 .section[data-live] {
@@ -109,7 +105,8 @@
 }
 
 .section[data-live][data-locked] li[data-hit] {
-  background: var(--tomato);
+  background: var(--maroon);
+  color: var(--pink);
 }
 
 @media (min-width: 56rem) {

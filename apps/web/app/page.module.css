@@ -135,14 +135,18 @@
   position: absolute;
   inset: auto 0 0;
   max-width: none;
-  padding: 1.25rem var(--gutter) clamp(1.25rem, 3.5svh, 2rem);
-  background: var(--maroon);
-  color: var(--pink);
-  transform: translateY(102%);
-  transition: transform 380ms var(--ease-out);
+  padding: 5rem var(--gutter) clamp(1.25rem, 3.5svh, 2rem);
+  /* Same red as the set: the changes sink into it instead of meeting a panel. */
+  background: linear-gradient(transparent, var(--tomato) 4.5rem);
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 200ms linear,
+    transform 380ms var(--ease-out);
 }
 
 :global([data-stage]) .caption[data-on] {
+  opacity: 1;
   transform: none;
 }
 
@@ -152,8 +156,7 @@
   display: grid;
   gap: clamp(2.5rem, 6vw, 5rem);
   padding: clamp(5rem, 12vw, 10rem) var(--gutter);
-  background: var(--pink);
-  color: var(--maroon);
+  background: var(--tomato);
 }
 
 .limits h2 {
@@ -241,8 +244,7 @@
   justify-content: space-between;
   gap: 0.5rem 2rem;
   padding: 1.5rem var(--gutter);
-  background: var(--maroon);
-  color: var(--pink);
+  background: var(--tomato);
 }
 
 @media (hover: hover) and (pointer: fine) {
