@@ -86,6 +86,20 @@ Versions are release tags of [stripe/openapi](https://github.com/stripe/openapi/
 `0` when nothing is affected, `1` when something is, and `2` when the check couldn't run, so you can use
 it to fail a CI build.
 
+## Watch your apps
+
+Instead of remembering to check, let Driftwatch keep a list:
+
+```bash
+node apps/worker/src/cli.ts add /path/to/your/app
+node apps/worker/src/cli.ts run --every 60
+```
+
+Each hour it asks whether Stripe has released a new version. If so, it re-checks your apps and prints
+only the breakage it hasn't told you about before. It keeps running until you stop it. Without
+`--every`, `run` checks once and exits with `1` for new breakage, so a scheduled job can use it.
+`list` shows what you're watching and `remove` drops one. History is stored in `~/.driftwatch`.
+
 ## How it works
 
 ```mermaid
@@ -140,7 +154,7 @@ match. Details are in the [providers README](packages/providers/README.md).
 - [x] Detect breaking changes between two Stripe versions
 - [x] `driftwatch check`: match the two and show the lines
 - [x] Landing page
-- [ ] Watch repos and re-check them when Stripe ships a new version
+- [x] Watch repos and re-check them when Stripe ships a new version
 - [ ] GitHub App, with email and Slack alerts
 - [ ] Pull requests with a tested fix, never pushed to your default branch
 - [ ] OpenAI and Twilio
@@ -152,6 +166,8 @@ match. Details are in the [providers README](packages/providers/README.md).
 | [`packages/scanner`](packages/scanner) | Finds Stripe usage in a codebase |
 | [`packages/providers`](packages/providers) | Finds breaking changes between two Stripe versions |
 | [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
+| [`packages/db`](packages/db) | Watched repos, check history and findings |
+| [`apps/worker`](apps/worker) | Re-checks watched repos after a Stripe release |
 | [`apps/web`](apps/web) | The landing page |
 
 ```bash
