@@ -7,34 +7,55 @@ import s from "./Account.module.css";
 export function AuthForm({
   action,
   submit,
-  creating,
+  email,
+  password,
+  token,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submit: string;
-  /** A new account: lets password managers suggest one, and states the rule. */
-  creating?: boolean;
+  email?: boolean;
+  /** "new" lets password managers suggest one, and states the rule. */
+  password?: "new" | "current";
+  /** The one-time token from an emailed link. */
+  token?: string;
 }) {
   const [state, run, pending] = useActionState(action, {});
 
+  if (state.sent) {
+    return (
+      <div className={s.panel} role="status">
+        <p>
+          <strong>Check your email.</strong>
+        </p>
+        <p>We sent a link to {state.email}. It works once, for an hour.</p>
+      </div>
+    );
+  }
+
   return (
     <form action={run} className={s.panel}>
-      <label>
-        Email
-        <input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.email} />
-      </label>
-      <label>
-        Password
-        <input
-          name="password"
-          type="password"
-          autoComplete={creating ? "new-password" : "current-password"}
-          required
-          minLength={creating ? 8 : undefined}
-          maxLength={200}
-          aria-describedby={creating ? "password-rule" : undefined}
-        />
-      </label>
-      {creating ? (
+      {token ? <input type="hidden" name="token" value={token} /> : null}
+      {email ? (
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.email} />
+        </label>
+      ) : null}
+      {password ? (
+        <label>
+          {password === "new" ? "New password" : "Password"}
+          <input
+            name="password"
+            type="password"
+            autoComplete={password === "new" ? "new-password" : "current-password"}
+            required
+            minLength={password === "new" ? 8 : undefined}
+            maxLength={200}
+            aria-describedby={password === "new" ? "password-rule" : undefined}
+          />
+        </label>
+      ) : null}
+      {password === "new" ? (
         <p id="password-rule" className={s.hint}>
           At least 8 characters.
         </p>

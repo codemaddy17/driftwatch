@@ -102,15 +102,27 @@ only the breakage it hasn't told you about before. It keeps running until you st
 
 ## Accounts and the database
 
-The website has sign-up and log-in pages (`pnpm --filter @driftwatch/web dev`, then
-`localhost:3000/signup`). Accounts don't unlock anything yet: watching repos from the browser is still to
-come. Passwords are stored as scrypt hashes and sessions last 30 days.
+The website has sign-up, log-in and password-reset pages. Start it with
+`pnpm --filter @driftwatch/web dev` and open `localhost:3000/signup`. You sign up with your email and
+choose a password from the link sent to it. With no mail service set up, that link is printed in the
+terminal and saved to `~/.driftwatch/outbox.txt`.
+
+Accounts don't unlock anything yet: watching repos from the browser is still to come.
 
 Driftwatch needs no database setup: it runs Postgres inside its own process and saves to
-`~/.driftwatch`. To use a Postgres server instead, set `DATABASE_URL=postgres://…` for the website and
-the watcher.
+`~/.driftwatch`.
 
-Not built yet: email verification and password reset.
+### Putting it online
+
+| Setting | Needed | What it is |
+| --- | --- | --- |
+| `APP_URL` | always | The site's public address, used in emailed links |
+| `RESEND_API_KEY`, `MAIL_FROM` | always | From [Resend](https://resend.com), with a verified sender address |
+| `DATABASE_URL` | on serverless hosts | A Postgres server, for hosts without a lasting disk |
+| `CONTACT_EMAIL` | optional | Shown on the privacy page. Read when the site is built |
+
+Run it behind a proxy that sets `x-forwarded-for`, as hosting services do. The limits on guessing and
+on sending email rely on it.
 
 ## How it works
 

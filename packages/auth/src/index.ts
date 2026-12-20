@@ -1,74 +1,140 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Store, User } from "@driftwatch/db";
+import type { Send } from "./mail.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
+export { createMailer, type Email, type Send } from "./mail.ts";
 export type { User };
 
+export type Result = { ok: true } | { ok: false; error: string };
 export type AuthResult = { ok: true; token: string; expires: Date } | { ok: false; error: string };
 
 export interface Auth {
-  signUp(email: string, password: string): Promise<AuthResult>;
-  logIn(email: string, password: string): Promise<AuthResult>;
+  /**
+   * Emails a link for choosing a password: to finish signing up, or to reset a forgotten one.
+   * The answer is the same either way, so it doesn't reveal who has an account.
+   */
+  requestLink(email: string, ip: string): Promise<Result>;
+  /** Uses an emailed link. This is what proves the address is the person's own. */
+  setPassword(linkToken: string, password: string): Promise<AuthResult>;
+  logIn(email: string, password: string, ip: string): Promise<AuthResult>;
   currentUser(token: string | undefined): Promise<User | undefined>;
   logOut(token: string | undefined): Promise<void>;
+  deleteAccount(token: string | undefined, password: string, ip: string): Promise<Result>;
 }
 
-const SESSION_MS = 30 * 24 * 3600_000;
-const LOCK_MS = 15 * 60_000;
-const MAX_FAILURES = 5;
+export interface AuthOptions {
+  /** Public address of the website, used in emailed links. Never taken from a request. */
+  appUrl: string;
+  send: Send;
+  now?: () => Date;
+}
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const SESSION_MS = 30 * 24 * HOUR;
+const LINK_MS = HOUR;
+const LOGIN_WINDOW = 15 * MINUTE;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200; // Hashing cost grows with length; nobody types more than this.
 
+/* Wrong passwords per 15 minutes. The tight limit is per visitor *and* email, so a stranger
+   guessing doesn't lock the owner out; the email-wide one only stops a large botnet. */
+const PER_VISITOR_EMAIL = 5;
+const PER_VISITOR = 30;
+const PER_EMAIL = 100;
+/* Links sent per hour. */
+const LINKS_PER_EMAIL = 3;
+const LINKS_PER_VISITOR = 10;
+
 const WRONG = { ok: false, error: "Wrong email or password." } as const;
+const SLOW_DOWN = { ok: false, error: "Too many attempts. Try again in 15 minutes." } as const;
+const STALE = { ok: false, error: "That link has expired or was already used. Ask for a new one." } as const;
 
-/** Only the hash of a session token is stored, so a leaked database can't be used to log in. */
+/** Only hashes of tokens are stored, so a leaked database can't be used to get in. */
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
-
+const newToken = () => randomBytes(32).toString("base64url");
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
+const validEmail = (email: string) => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-export function createAuth(store: Store, now: () => Date = () => new Date()): Auth {
-  /* Failed logins per email, in memory: restarting the server clears them. */
-  const failures = new Map<string, { count: number; since: number }>();
+export function createAuth(store: Store, { appUrl, send, now = () => new Date() }: AuthOptions): Auth {
   /* Verified against when there's no such account, so both cases take as long. */
   let decoy: Promise<string> | undefined;
 
+  /** Counts this attempt and says whether it is over the limit. Counting first stops parallel guesses. */
+  async function over(key: string, limit: number, window: number): Promise<boolean> {
+    const at = now();
+    return (await store.countAttempt(key, at, new Date(at.getTime() - window))) > limit;
+  }
+
   async function startSession(userId: number): Promise<AuthResult> {
-    const token = randomBytes(32).toString("base64url");
+    const token = newToken();
     const expires = new Date(now().getTime() + SESSION_MS);
     await store.createSession(userId, digest(token), expires);
     return { ok: true, token, expires };
   }
 
+  async function passwordMatches(email: string, password: string): Promise<User | undefined> {
+    const user = await store.findUser(email);
+    const stored = user?.passwordHash ?? (await (decoy ??= hashPassword("no such account")));
+    return (await verifyPassword(password, stored)) && user ? { id: user.id, email: user.email } : undefined;
+  }
+
   return {
-    async signUp(rawEmail, password) {
+    async requestLink(rawEmail, ip) {
       const email = normalizeEmail(rawEmail);
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return { ok: false, error: "Enter a valid email address." };
+      if (!validEmail(email)) return { ok: false, error: "Enter a valid email address." };
+      // The visitor limit goes first, so a blocked visitor can't use up an address's allowance.
+      if ((await over(`link-ip:${ip}`, LINKS_PER_VISITOR, HOUR)) || (await over(`link:${email}`, LINKS_PER_EMAIL, HOUR))) {
+        return { ok: false, error: "Too many emails requested. Try again in an hour." };
       }
+      const time = now().getTime();
+      await store.prune(new Date(time), new Date(time - 24 * HOUR));
+
+      const exists = (await store.findUser(email)) !== undefined;
+      const token = newToken();
+      await store.createEmailToken(digest(token), email, new Date(time + LINK_MS));
+      const link = `${appUrl.replace(/\/$/, "")}/set-password?token=${token}`;
+      const what = exists ? "reset your password" : "choose a password and finish signing up";
+      await send({
+        to: email,
+        subject: exists ? "Reset your Driftwatch password" : "Finish signing up to Driftwatch",
+        text: `Open this link within an hour to ${what}:\n\n${link}\n\nIf you didn't ask for this, ignore this email.`,
+      });
+      return { ok: true };
+    },
+
+    async setPassword(linkToken, password) {
+      const hash = digest(linkToken);
+      if (!(await store.emailForToken(hash, now()))) return STALE;
+      // Checked before the link is used up, so a rejected password can be tried again.
       if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) {
         return { ok: false, error: "Use a password of 8 to 200 characters." };
       }
-      const user = await store.createUser(email, await hashPassword(password));
-      if (!user) return { ok: false, error: "That email already has an account. Log in instead." };
+      const passwordHash = await hashPassword(password);
+      const email = await store.consumeEmailToken(hash, now());
+      if (!email) return STALE;
+      const user = await store.setPassword(email, passwordHash);
+      await store.deleteSessions(user.id);
       return startSession(user.id);
     },
 
-    async logIn(rawEmail, password) {
+    async logIn(rawEmail, password, ip) {
       const email = normalizeEmail(rawEmail);
-      const time = now().getTime();
-      let record = failures.get(email);
-      if (record && time - record.since > LOCK_MS) record = undefined;
-      if (record && record.count >= MAX_FAILURES) {
-        return { ok: false, error: "Too many wrong passwords. Try again in 15 minutes." };
+      if (!validEmail(email) || password.length > MAX_PASSWORD) return WRONG;
+      const mine = `login:${ip} ${email}`;
+      if (
+        (await over(`login-ip:${ip}`, PER_VISITOR, LOGIN_WINDOW)) ||
+        (await over(mine, PER_VISITOR_EMAIL, LOGIN_WINDOW)) ||
+        (await over(`login-email:${email}`, PER_EMAIL, LOGIN_WINDOW))
+      ) {
+        return SLOW_DOWN;
       }
-      // Count the attempt before the slow check, so parallel guesses can't all slip through.
-      failures.set(email, { count: (record?.count ?? 0) + 1, since: record?.since ?? time });
-
-      if (password.length > MAX_PASSWORD) return WRONG;
-      const user = await store.findUser(email);
-      const stored = user?.passwordHash ?? (await (decoy ??= hashPassword("no such account")));
-      if (!(await verifyPassword(password, stored)) || !user) return WRONG;
-      failures.delete(email);
+      const user = await passwordMatches(email, password);
+      if (!user) return WRONG;
+      await store.clearAttempts(mine);
+      const time = now().getTime();
+      await store.prune(new Date(time), new Date(time - 24 * HOUR));
       return startSession(user.id);
     },
 
@@ -78,6 +144,17 @@ export function createAuth(store: Store, now: () => Date = () => new Date()): Au
 
     async logOut(token) {
       if (token) await store.deleteSession(digest(token));
+    },
+
+    async deleteAccount(token, password, ip) {
+      const user = await this.currentUser(token);
+      if (!user) return { ok: false, error: "Log in again first." };
+      if (await over(`delete:${ip} ${user.email}`, PER_VISITOR_EMAIL, LOGIN_WINDOW)) return SLOW_DOWN;
+      if (password.length > MAX_PASSWORD || !(await passwordMatches(user.email, password))) {
+        return { ok: false, error: "Wrong password." };
+      }
+      await store.deleteUser(user);
+      return { ok: true };
     },
   };
 }

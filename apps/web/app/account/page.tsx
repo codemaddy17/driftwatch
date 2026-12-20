@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { logOut } from "@/app/actions";
+import { deleteAccount, logOut } from "@/app/actions";
 import s from "@/components/Account.module.css";
 import { AccountShell } from "@/components/AccountShell";
+import { AuthForm } from "@/components/AuthForm";
 import { currentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Your account | Driftwatch" };
@@ -23,6 +24,11 @@ node apps/worker/src/cli.ts run --every 60`}</code>
         </pre>
         <button type="submit">Log out</button>
       </form>
+      <details className={s.other}>
+        <summary>Delete my account</summary>
+        <p>This removes your email and password for good. Enter your password to confirm.</p>
+        <AuthForm action={deleteAccount} submit="Delete account" password="current" />
+      </details>
     </AccountShell>
   );
 }
