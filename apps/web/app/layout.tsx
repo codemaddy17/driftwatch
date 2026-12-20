@@ -1,40 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, JetBrains_Mono, Syne } from "next/font/google";
+import { Anybody, Martian_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const display = Syne({
+const head = Anybody({
   subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-display",
+  axes: ["wdth"],
+  variable: "--font-anybody",
   display: "swap",
 });
 
-const sans = Instrument_Sans({
+const text = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-schibsted",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = Martian_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-mono",
+  axes: ["wdth"],
+  variable: "--font-martian",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Driftwatch: know when an API change breaks your code",
+  title: "Driftwatch: see which lines a Stripe update will break",
   description:
-    "Driftwatch matches third-party API changes against the exact lines in your repo that use them, then opens a fix PR that passes your tests.",
+    "An open-source command that compares Stripe's API changes with your TypeScript or JavaScript code and lists the lines they break.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2c26e8",
+  themeColor: "#ff3d22",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${head.variable} ${text.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -1,0 +1,318 @@
+.nav {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem var(--gutter);
+  font-weight: 600;
+}
+
+.nav nav {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.brand {
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-stretch: 60%;
+  font-size: clamp(1.375rem, 5vw, 1.75rem);
+  text-transform: uppercase;
+}
+
+.open {
+  position: relative;
+  z-index: 1;
+}
+
+.pin,
+.endPin {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 100svh;
+  padding: 5rem var(--gutter) 2rem;
+}
+
+.statement {
+  font-size: min(17vw, 34svh);
+}
+
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.intro p {
+  max-width: 36rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.75rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--maroon);
+  color: var(--pink);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.caption {
+  max-width: 14em;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-stretch: 60%;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* Once the 3D stage is running, the headings hand over to it and the text is paced by scroll. */
+:global([data-stage]) .open {
+  height: 640vh;
+}
+
+:global([data-stage]) .pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding-block: 0;
+}
+
+:global([data-stage]) .statement {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:global([data-stage]) .intro {
+  position: absolute;
+  inset: auto var(--gutter) clamp(1.5rem, 6svh, 3.5rem);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms linear,
+    visibility 0s 180ms;
+}
+
+:global([data-stage]) .intro[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 180ms linear;
+}
+
+:global([data-stage]) .caption {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: none;
+  padding: 5rem var(--gutter) clamp(1.25rem, 3.5svh, 2rem);
+  /* Same red as the set: the changes sink into it instead of meeting a panel. */
+  background: linear-gradient(transparent, var(--tomato) 4.5rem);
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 200ms linear,
+    transform 380ms var(--ease-out);
+}
+
+:global([data-stage]) .caption[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.limits {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  padding: clamp(5rem, 12vw, 10rem) var(--gutter);
+  overflow-x: clip;
+  background: var(--tomato);
+}
+
+.limits h2 {
+  font-size: min(11.4vw, 30svh);
+}
+
+.limits dl {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+/* Four slabs, dealt slightly askew like the changes in the opening. */
+.limits dl > div {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1.5rem, 3.4vw, 3.25rem);
+  background: var(--maroon);
+  color: var(--pink);
+  box-shadow: var(--cast);
+  rotate: var(--lean);
+}
+
+.limits dl > div:nth-child(1) {
+  --lean: -0.9deg;
+}
+
+.limits dl > div:nth-child(2) {
+  --lean: 0.7deg;
+}
+
+.limits dl > div:nth-child(3) {
+  --lean: -0.4deg;
+}
+
+.limits dl > div:nth-child(4) {
+  --lean: 1deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .limits dl > div {
+      animation: deal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes deal {
+  from {
+    rotate: calc(var(--lean) * -7);
+    translate: 0 5rem;
+  }
+}
+
+.limits dt {
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-stretch: 60%;
+  font-size: clamp(2.75rem, 7vw, 7rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.limits dd {
+  max-width: 36rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  line-height: 1.4;
+}
+
+.limits code {
+  font-size: 0.85em;
+}
+
+.end {
+  position: relative;
+  z-index: 1;
+}
+
+:global([data-stage]) .end {
+  height: 190vh;
+}
+
+:global([data-stage]) .endPin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  justify-content: flex-end;
+  padding-bottom: clamp(1.5rem, 7svh, 4rem);
+}
+
+.run {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+}
+
+.run pre {
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  box-shadow: var(--cast);
+  background: var(--maroon);
+  color: var(--pink);
+  font-size: clamp(0.75rem, 1.15vw, 1rem);
+  line-height: 1.9;
+}
+
+.runSide {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1rem;
+}
+
+.runSide p {
+  max-width: 28rem;
+  font-weight: 500;
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.5rem var(--gutter);
+  background: var(--tomato);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav nav a:hover {
+    text-decoration: underline;
+  }
+
+  .button:hover {
+    background: var(--pink);
+    color: var(--maroon);
+  }
+}
+
+@media (min-width: 64rem) {
+  .run {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .limits dl > div {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: center;
+  }
+
+  :global([data-stage]) .intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}

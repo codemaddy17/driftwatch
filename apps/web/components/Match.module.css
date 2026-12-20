@@ -1,0 +1,161 @@
+.section {
+  --row: clamp(2rem, 6.2svh, 3.75rem);
+  position: relative;
+  z-index: 1;
+  background: var(--tomato);
+}
+
+.pin {
+  display: grid;
+  gap: clamp(1.25rem, 3svh, 2rem);
+  padding: clamp(3.5rem, 7svh, 5rem) var(--gutter) clamp(1.5rem, 4svh, 2.5rem);
+}
+
+.h2 {
+  font-size: min(8.5vw, 17svh);
+  white-space: nowrap;
+}
+
+.lists {
+  display: grid;
+  gap: 2rem;
+  min-height: 0;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.col h3 {
+  padding-bottom: 0.75rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  font-weight: 700;
+}
+
+.window {
+  position: relative;
+  overflow: hidden;
+  max-height: calc(var(--row) * 7);
+}
+
+.window ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-code);
+  font-weight: 500;
+  font-stretch: 75%;
+  font-size: clamp(0.875rem, 1.95vw, 2rem);
+  line-height: var(--row);
+  white-space: nowrap;
+}
+
+.window li[data-hit] {
+  order: -1;
+  font-weight: 700;
+}
+
+.foot {
+  max-width: 46rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
+}
+
+/* Reduced motion: no travel, so bring the shared name to the top of each list. */
+.section:not([data-live]) .window ul {
+  display: flex;
+  flex-direction: column;
+}
+
+.section:not([data-live]) li[data-hit] {
+  background: var(--pink);
+}
+
+.section[data-live] {
+  height: 320vh;
+}
+
+.section[data-live] .pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.section[data-live] .window {
+  flex: 1;
+  max-height: none;
+  mask-image: linear-gradient(transparent, #000 30% 70%, transparent);
+}
+
+.section[data-live] .window ul {
+  position: absolute;
+  inset: calc(50% - var(--row) / 2) 0 auto;
+  will-change: transform;
+}
+
+/* The moment both lists stop on the same name. */
+.section[data-live] li[data-hit] {
+  transition: background-color 120ms linear;
+}
+
+.section[data-live][data-locked] li[data-hit] {
+  background: var(--pink);
+}
+
+@media (min-width: 56rem) {
+  .lists {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .yours {
+    text-align: right;
+  }
+
+  .yours h3,
+  .yours li {
+    padding-right: 1.5rem;
+  }
+
+  .theirs h3,
+  .theirs li {
+    padding-left: 1.5rem;
+  }
+}
+
+/* Phones stack the lists, so the two names meet at the seam between them. */
+@media (max-width: 55.99rem) {
+  .section[data-live] .lists {
+    grid-template-rows: 1fr 1fr;
+    gap: 0;
+  }
+
+  .section[data-live] .theirs {
+    flex-direction: column-reverse;
+  }
+
+  .section[data-live] .theirs h3 {
+    padding: 0.75rem 0 0;
+  }
+
+  .section[data-live] .yours .window {
+    mask-image: linear-gradient(transparent, #000 70%);
+  }
+
+  .section[data-live] .yours ul {
+    inset: calc(100% - var(--row)) 0 auto;
+  }
+
+  .section[data-live] .theirs .window {
+    mask-image: linear-gradient(#000 30%, transparent);
+  }
+
+  .section[data-live] .theirs ul {
+    inset: 0 0 auto;
+  }
+}
