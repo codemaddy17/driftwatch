@@ -27,6 +27,17 @@ export const SCHEMA = `
     line     integer NOT NULL,
     "column" integer NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS users (
+    id            serial PRIMARY KEY,
+    email         text NOT NULL UNIQUE,
+    password_hash text NOT NULL,
+    created_at    timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token_hash text PRIMARY KEY,
+    user_id    integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at timestamptz NOT NULL
+  );
   CREATE INDEX IF NOT EXISTS runs_by_repo ON runs (repo_id, id DESC);
   CREATE INDEX IF NOT EXISTS findings_by_run ON findings (run_id);
 `;

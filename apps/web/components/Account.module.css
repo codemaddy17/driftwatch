@@ -1,0 +1,135 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.nav {
+  padding: 0.5rem var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-stretch: 60%;
+  font-size: clamp(1.375rem, 5vw, 1.75rem);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.main {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 2.5rem;
+  padding: 2rem var(--gutter) clamp(3rem, 8svh, 6rem);
+}
+
+.title {
+  font-size: clamp(4rem, min(15vw, 26svh), 13rem);
+}
+
+.side {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 32rem;
+}
+
+/* The same solid maroon slab, with the same cast shadow, as on the home page. */
+.panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--maroon);
+  color: var(--pink);
+  box-shadow: var(--cast);
+  overflow-wrap: anywhere;
+}
+
+.panel label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.panel input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.875rem;
+  border: 2px solid var(--pink);
+  border-radius: 0;
+  background: var(--pink);
+  color: var(--maroon);
+  font: inherit;
+  font-weight: 500;
+}
+
+.panel :focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+.panel button {
+  min-height: 3.25rem;
+  padding: 0.5rem 1.75rem;
+  border: 0;
+  background: var(--tomato);
+  color: var(--maroon);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.panel button:active {
+  transform: scale(0.97);
+}
+
+.panel button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.hint {
+  margin-top: -0.5rem;
+}
+
+.error {
+  font-weight: 700;
+}
+
+.error:empty {
+  display: none;
+}
+
+.panel pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  line-height: 1.9;
+}
+
+.other {
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel button:enabled:hover {
+    background: var(--pink);
+  }
+}
+
+@media (min-width: 64rem) {
+  .main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+    align-items: center;
+    column-gap: 4rem;
+  }
+}

@@ -100,6 +100,18 @@ only the breakage it hasn't told you about before. It keeps running until you st
 `--every`, `run` checks once and exits with `1` for new breakage, so a scheduled job can use it.
 `list` shows what you're watching and `remove` drops one. History is stored in `~/.driftwatch`.
 
+## Accounts and the database
+
+The website has sign-up and log-in pages (`pnpm --filter @driftwatch/web dev`, then
+`localhost:3000/signup`). Accounts don't unlock anything yet: watching repos from the browser is still to
+come. Passwords are stored as scrypt hashes and sessions last 30 days.
+
+Driftwatch needs no database setup: it runs Postgres inside its own process and saves to
+`~/.driftwatch`. To use a Postgres server instead, set `DATABASE_URL=postgres://…` for the website and
+the watcher.
+
+Not built yet: email verification and password reset.
+
 ## How it works
 
 ```mermaid
@@ -166,7 +178,8 @@ match. Details are in the [providers README](packages/providers/README.md).
 | [`packages/scanner`](packages/scanner) | Finds Stripe usage in a codebase |
 | [`packages/providers`](packages/providers) | Finds breaking changes between two Stripe versions |
 | [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
-| [`packages/db`](packages/db) | Watched repos, check history and findings |
+| [`packages/db`](packages/db) | The database: accounts, watched repos, check history |
+| [`packages/auth`](packages/auth) | Sign up, log in and sessions |
 | [`apps/worker`](apps/worker) | Re-checks watched repos after a Stripe release |
 | [`apps/web`](apps/web) | The landing page |
 
