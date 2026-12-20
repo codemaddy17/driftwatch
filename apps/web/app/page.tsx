@@ -7,7 +7,7 @@ import s from "./page.module.css";
 const REPO = "https://github.com/codemaddy17/driftwatch";
 const COMMANDS = `git clone ${REPO}
 cd driftwatch && pnpm install
-pnpm --filter @driftwatch/core driftwatch check /path/to/your/app`;
+node packages/core/src/cli.ts check /path/to/your/app`;
 
 export default function Home() {
   return (

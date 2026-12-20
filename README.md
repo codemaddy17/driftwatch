@@ -1,50 +1,55 @@
-# Driftwatch
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset=".github/assets/driftwatch.png">
+    <img src=".github/assets/driftwatch.webp" width="1000" alt="The words YOUR CODE IS ABOUT TO BREAK shatter into 125 Stripe API changes, and two of them stop: the two that hit this app.">
+  </picture>
+</p>
 
-**Know when a third-party API change actually breaks *your* code.**
+<h1 align="center">Driftwatch</h1>
 
-Dependabot tells you a version changed. Driftwatch tells you that Stripe removed a field, and that `billing/webhooks.ts:42` reads it. Then it opens a fix PR that passes your tests.
+<p align="center">
+  Finds the lines in your code that a Stripe update will break, before you upgrade.
+</p>
 
-> Status: early development. Stripe, OpenAI and Twilio come first.
+<p align="center">
+  <a href="https://github.com/codemaddy17/driftwatch/actions/workflows/ci.yml"><img src="https://github.com/codemaddy17/driftwatch/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+</p>
 
-## How it works
+## The problem
 
-1. **Scan.** Connect a GitHub repo. Driftwatch type-checks it and records which SDK methods you call, which response fields you read and which request params you send, down to the line.
-2. **Watch.** Provider OpenAPI specs, changelogs, SDK releases and deprecation notices are ingested and normalised into change records.
-3. **Match.** Each change is matched against your usage sites. Changes that don't touch your code are filtered out.
-4. **Explain.** Claude judges the impact, rates the magnitude, and drafts a patch.
-5. **Fix.** If the patch passes your test suite in a sandbox, Driftwatch opens a PR. It never pushes to your default branch.
+Stripe removes a field. Somewhere in your app, one line still reads it. Nothing complains until you
+upgrade, and then a renewal date is `undefined` in production.
 
-## Repository layout
+You could read the changelog. We ran Driftwatch on a popular open-source starter that was 125 breaking
+changes behind. Two of them touched its code, and the other 123 were somebody else's problem.
 
-| Path | Purpose |
-| --- | --- |
-| `apps/web` | Next.js marketing site and dashboard |
-| `apps/worker` | Background jobs: scan, ingest, analyse, open PRs |
-| `packages/scanner` | SDK usage extractor (TypeScript type checker for TS/JS) |
-| `packages/providers` | Per-provider change detection (Stripe OpenAPI diffs) |
-| `packages/core` | Matching, `check()` and the `driftwatch` CLI |
-| `packages/analyzer` | Claude-powered impact analysis and patching |
-| `packages/db` | Postgres schema and migrations |
-| `packages/ui` | Design tokens and shared components |
+Driftwatch finds those two.
 
-## Local development
+## See it work
 
-```bash
-cp .env.example .env
-docker compose up -d      # Postgres + Redis
-pnpm install
-pnpm dev
+Here is a small shop on an older Stripe SDK:
+
+```ts
+ 5  export async function charge(amount: number) {
+ 6    const pi = await stripe.paymentIntents.create({
+ 7      amount,
+ 8      currency: "usd",
+ 9      payment_method_types: ["card"],
+10    });
+11    // Reading the response field is fine: only the request param goes away.
+12    return pi.payment_method_types;
+13  }
+14
+15  export async function resetAnchor(subscriptionId: string) {
+16    return stripe.subscriptions.update(subscriptionId, { billing_cycle_anchor: "now" });
+17  }
 ```
 
-## Try it on a repo
-
-```bash
-pnpm --filter @driftwatch/core driftwatch check /path/to/your/app
-```
+And here is what Driftwatch says about it:
 
 ```
 Stripe v2442 (2026-08-26.dahlia) -> v2608 (2026-12-16.endive)
-stripe@22.6.2, 11 usage sites in /path/to/your/app
+stripe@22.6.2, 11 usage sites in shop
 
 65 breaking changes upstream; 2 reach this code (2 lines):
 
@@ -55,21 +60,111 @@ stripe@22.6.2, 11 usage sites in /path/to/your/app
     src/payments.ts:16:56  SubscriptionUpdateParams.billing_cycle_anchor
 ```
 
-`--from` defaults to the spec version your installed `stripe` package was built from (for
-stripe-node before v18, the last spec for the API version it pins), `--to` to the latest. Exit status is 1 when anything is affected, so it can gate CI. The repo's
-dependencies must be installed.
+Look at lines 9 and 12. Both say `payment_method_types`, but Stripe only stopped accepting it in the
+request. It still sends it back in the response. A text search flags both lines. Driftwatch flags line 9.
+
+## Run it on your app
+
+You need Node 22.18 or newer and [pnpm](https://pnpm.io). Your app needs its dependencies installed.
+
+```bash
+git clone https://github.com/codemaddy17/driftwatch
+cd driftwatch && pnpm install
+node packages/core/src/cli.ts check /path/to/your/app
+```
+
+There is no account and no API key. Your code is read on your machine and never run or uploaded. The
+only thing Driftwatch downloads is Stripe's public API description.
+
+| Option | What it does |
+| --- | --- |
+| `--from v2442` | Stripe version to compare from. Default: the one your installed SDK was built for |
+| `--to v2608` | Stripe version to compare to. Default: the latest |
+| `--json` | Full result as JSON |
+
+Versions are release tags of [stripe/openapi](https://github.com/stripe/openapi/tags). The exit code is
+`0` when nothing is affected, `1` when something is, and `2` when the check couldn't run, so you can use
+it to fail a CI build.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Your code] -->|scan| B[Every Stripe field, param<br>and method you use]
+    C[Two versions of<br>Stripe's API] -->|compare| D[Everything that broke]
+    B --> E{On both lists?}
+    D --> E
+    E -->|yes| F[File, line and reason]
+    E -->|no| G[You never hear about it]
+```
+
+1. **Scan.** The TypeScript compiler works out what each value in your code is. That is how Driftwatch
+   knows `customer.email` is Stripe's field and not one of yours. Plain JavaScript works too.
+2. **Compare.** Stripe publishes a machine-readable description of its API with every release.
+   Driftwatch compares two of them and keeps what can break existing code: things removed, retyped, newly
+   required, or no longer guaranteed.
+3. **Match.** Both lists use the same names, so a change is reported only when your code uses that exact
+   thing in a way the change breaks.
+
+<details>
+<summary><b>Can't TypeScript already tell me this?</b></summary>
+<br>
+
+Partly, and only after you upgrade the SDK. Driftwatch tells you before you touch anything, says what
+Stripe changed, and also covers JavaScript projects that have no type checking.
+
+</details>
+
+<details>
+<summary><b>How do you know the names line up?</b></summary>
+<br>
+
+Stripe's API description and its Node SDK name things differently. We check the mapping against the SDK's
+own type declarations. For `stripe@23.3.0`, all 557 methods, all 11,788 params and 9,917 of 9,918 fields
+match. Details are in the [providers README](packages/providers/README.md).
+
+</details>
+
+## What it can't see yet
+
+- **Other APIs.** Only Stripe's Node SDK, in TypeScript or JavaScript.
+- **Untyped values.** If a webhook body comes from a bare `JSON.parse`, its type is `any` and reads from it
+  aren't tracked.
+- **Packages that aren't installed.** Code behind a missing import is invisible. Driftwatch warns you when
+  this happens.
+- **Changes in meaning.** If a field keeps its shape but behaves differently, you still need the changelog.
 
 ## Roadmap
 
+- [x] Find every Stripe field, param and method a codebase uses
+- [x] Detect breaking changes between two Stripe versions
+- [x] `driftwatch check`: match the two and show the lines
 - [x] Landing page
-- [x] Scanner v0: Stripe usage in TS/JS (calls, field reads, request params)
-- [x] Stripe change detection: diff OpenAPI spec versions into change records
-- [x] Matcher and `driftwatch check` CLI: end-to-end on a local repo
-- [ ] Schema, worker, GitHub App
-- [ ] Dashboard, Slack/email alerts
-- [ ] Claude impact analysis and patch drafting
-- [ ] Verified auto-PRs, OpenAI and Twilio, launch
+- [ ] Watch repos and re-check them when Stripe ships a new version
+- [ ] GitHub App, with email and Slack alerts
+- [ ] Pull requests with a tested fix, never pushed to your default branch
+- [ ] OpenAI and Twilio
+
+## Working on Driftwatch
+
+| Folder | What's inside |
+| --- | --- |
+| [`packages/scanner`](packages/scanner) | Finds Stripe usage in a codebase |
+| [`packages/providers`](packages/providers) | Finds breaking changes between two Stripe versions |
+| [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
+| [`apps/web`](apps/web) | The landing page |
+
+```bash
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm --filter @driftwatch/web dev   # landing page on localhost:3000
+```
+
+Found a line Driftwatch missed, or one it flagged by mistake?
+[Open an issue](https://github.com/codemaddy17/driftwatch/issues/new) with the code and both Stripe
+versions. Those reports are the most useful thing you can send.
 
 ## License
 
-MIT
+[MIT](LICENSE). Driftwatch is not affiliated with Stripe.

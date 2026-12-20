@@ -5,8 +5,8 @@ coverage/
 .turbo/
 .env
 .env.*
-!.env.example
 *.pem
+*.key
 *.log
 .DS_Store
 
