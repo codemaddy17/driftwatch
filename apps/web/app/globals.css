@@ -1,24 +1,23 @@
-/* Driftwatch. Ultramarine ground, milk paper, violet ink, highlighter yellow.
-   Yellow is the marker: it only ever lands on something that touches your code.
-   Red and mint are reserved for removed and added lines. */
+/* Driftwatch. Green-bar listing paper, marked up by hand with one pink highlighter.
+   Pink only ever lands on something that touches your code. */
 :root {
-  --blue: #2c26e8;
-  --blue-deep: #1b15b5;
-  --ink: #110e38;
-  --milk: #f2efff;
-  --lilac: #d6d1ff;
-  --lilac-dim: #9c96e6;
-  --yellow: #ffe14d;
-  --red: #ff6459;
-  --mint: #55e8aa;
+  --paper: #fbfefb;
+  --bar: #d9efdf;
+  --rule: #a9cdb5;
+  --hole: #c3dccb;
+  --ink: #0d2b1e;
+  --soft: #42624f;
+  --field: #0b4632;
+  --on-field: #e6f6eb;
+  --marker: #ff8ac2;
 
-  --font-head: var(--font-display), "Arial Black", sans-serif;
-  --font-body: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
-  --font-code: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-text: var(--font-familjen), "Helvetica Neue", Arial, sans-serif;
+  --font-code: var(--font-martian), ui-monospace, "SF Mono", Menlo, monospace;
 
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --page: 78rem;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --page: 80rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 *,
@@ -30,19 +29,17 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  background: var(--ink);
+  scrollbar-color: var(--field) var(--bar);
 }
 
 body {
   margin: 0;
-  background: var(--milk);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  font-family: var(--font-text);
+  font-size: 1.125rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: clip;
 }
 
 h1,
@@ -56,28 +53,39 @@ dd {
 
 h1,
 h2 {
-  font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
   text-wrap: balance;
 }
 
 a {
   color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
 }
 
-code,
-pre {
+code {
   font-family: var(--font-code);
+  font-stretch: 75%;
+}
+
+mark {
+  padding: 0.2em 0.3em;
+  margin-inline: -0.3em;
+  color: var(--ink);
+  background: linear-gradient(var(--marker), var(--marker)) 0 50% / 100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 :focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 3px;
 }
 
 ::selection {
-  background: var(--yellow);
+  background: var(--marker);
   color: var(--ink);
 }
 
@@ -97,8 +105,6 @@ pre {
   *::after {
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    transition-delay: 0ms !important;
   }
 }

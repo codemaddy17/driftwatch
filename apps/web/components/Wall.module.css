@@ -1,0 +1,153 @@
+.root {
+  --row: 1.75rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-bottom: 1.25rem;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.picker button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.picker button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.picker button:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .picker button[aria-pressed="false"]:hover {
+    background: var(--bar);
+  }
+}
+
+.result {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Green-bar listing paper: the text's line height is the height of one bar. */
+.paper {
+  position: relative;
+  border-block: 1px solid var(--rule);
+  background: repeating-linear-gradient(var(--bar) 0 var(--row), var(--paper) var(--row) calc(var(--row) * 2));
+}
+
+.list {
+  margin: 0;
+  padding: 0 var(--gutter);
+  list-style: none;
+  font-family: var(--font-code);
+  font-stretch: 75%;
+  font-size: 0.8125rem;
+  line-height: var(--row);
+  color: var(--soft);
+  animation: settle 900ms var(--ease-out) 250ms backwards;
+}
+
+.list li {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+
+.list li:not(:last-child)::after {
+  content: "   ";
+  white-space: pre-wrap;
+}
+
+.list mark {
+  color: var(--ink);
+  font-weight: 700;
+  animation: swipe 520ms var(--ease-in-out) calc(500ms + var(--i) * 380ms) backwards;
+}
+
+.list mark b {
+  font-weight: 400;
+}
+
+.list .extra {
+  display: none;
+}
+
+.list .more {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@keyframes settle {
+  from {
+    color: var(--ink);
+  }
+}
+
+@keyframes swipe {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media (min-width: 48rem) {
+  .list li {
+    overflow-wrap: normal;
+  }
+
+  .list .extra {
+    display: inline;
+  }
+
+  .list .more {
+    display: none;
+  }
+}
+
+/* Tractor-feed margins, once there is room for them. */
+@media (min-width: 64rem) {
+  .paper::before,
+  .paper::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 2.25rem;
+    background: radial-gradient(circle at 50% 50%, var(--hole) 0 0.3rem, transparent 0.34rem) 0 0 / 100% var(--row) var(--paper);
+  }
+
+  .paper::before {
+    left: 0;
+    border-right: 1px dashed var(--rule);
+  }
+
+  .paper::after {
+    right: 0;
+    border-left: 1px dashed var(--rule);
+  }
+
+  .list {
+    padding-inline: max(4rem, calc((100vw - var(--page)) / 2 + var(--gutter)));
+  }
+}
