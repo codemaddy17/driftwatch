@@ -1,0 +1,14 @@
+{
+  "name": "@driftwatch/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Re-checks watched repos when Stripe publishes a new API version.",
+  "type": "module",
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": {
+    "@driftwatch/core": "workspace:*",
+    "@driftwatch/db": "workspace:*",
+    "@driftwatch/providers": "workspace:*"
+  },
+  "devDependencies": { "@types/node": "^26.6.11", "typescript": "~5.9.3", "vitest": "^5.1.2" }
+}
