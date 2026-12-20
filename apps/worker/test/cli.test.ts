@@ -14,7 +14,7 @@ describe("driftwatch watch CLI", () => {
     spawnSync(process.execPath, [cli, ...args], {
       encoding: "utf8",
       cwd: tmp,
-      env: { ...process.env, DRIFTWATCH_HOME: path.join(tmp, "home") },
+      env: { ...process.env, DATABASE_URL: "", DRIFTWATCH_HOME: path.join(tmp, "home") },
     });
 
   beforeEach(() => {

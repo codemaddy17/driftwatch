@@ -1,0 +1,11 @@
+{
+  "name": "@driftwatch/auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Email and password accounts: sign up, log in, sessions.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@driftwatch/db": "workspace:*" },
+  "devDependencies": { "@types/node": "^26.6.11", "typescript": "~5.9.3", "vitest": "^5.1.2" }
+}

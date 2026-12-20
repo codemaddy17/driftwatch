@@ -17,7 +17,8 @@ const USAGE = `usage: watch add <path>        start watching a repo
   --force           check even if Stripe hasn't released anything new
   --every <minutes> keep running, checking again after this long
 
-History is kept in ~/.driftwatch (or $DRIFTWATCH_HOME).
+History is kept in ~/.driftwatch (or $DRIFTWATCH_HOME), or in the Postgres server
+at $DATABASE_URL if that is set.
 Exit status of run: 0 nothing new, 1 new breakage, 2 a check or command failed.
 `;
 
@@ -25,7 +26,7 @@ const home = process.env.DRIFTWATCH_HOME || path.join(os.homedir(), ".driftwatch
 
 /** The database is held only while in use, so `add` works while `run --every` sleeps. */
 async function withStore<T>(use: (store: Store) => Promise<T>): Promise<T> {
-  const store = await openStore(home);
+  const store = await openStore(process.env.DATABASE_URL || home);
   try {
     return await use(store);
   } finally {

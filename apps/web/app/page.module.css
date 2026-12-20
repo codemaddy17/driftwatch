@@ -21,6 +21,23 @@
   text-decoration: none;
 }
 
+.nav .signup {
+  padding-inline: 1rem;
+  background: var(--maroon);
+  color: var(--pink);
+}
+
+.nav nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 36rem) {
+  .nav nav a[href="#how"],
+  .nav .wide {
+    display: none;
+  }
+}
+
 .brand {
   font-family: var(--font-head);
   font-weight: 900;

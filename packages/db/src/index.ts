@@ -1,6 +1,4 @@
-import fs from "node:fs";
-import { PGlite } from "@electric-sql/pglite";
-import { lock } from "./lock.ts";
+import { openDriver } from "./driver.ts";
 import { SCHEMA } from "./schema.ts";
 
 export interface Repo {
@@ -31,7 +29,19 @@ export interface OkRun {
 
 export type NewRun = OkRun | { status: "error"; error: string };
 
+export interface User {
+  id: number;
+  email: string;
+}
+
 export interface Store {
+  /** Undefined if the email is already taken. */
+  createUser(email: string, passwordHash: string): Promise<User | undefined>;
+  findUser(email: string): Promise<(User & { passwordHash: string }) | undefined>;
+  createSession(userId: number, tokenHash: string, expiresAt: Date): Promise<void>;
+  /** The owner of a session that hasn't expired at `now`. */
+  sessionUser(tokenHash: string, now: Date): Promise<User | undefined>;
+  deleteSession(tokenHash: string): Promise<void>;
   /** Starts watching a repo; adding it again returns the existing one. */
   addRepo(path: string): Promise<Repo>;
   /** Stops watching and deletes its history. False if it wasn't watched. */
@@ -43,23 +53,57 @@ export interface Store {
   close(): Promise<void>;
 }
 
-/** Opens the database in `dir`, creating it if needed. Without `dir` it lives in memory. */
-export async function openStore(dir?: string): Promise<Store> {
-  let release = () => {};
-  if (dir) {
-    fs.mkdirSync(dir, { recursive: true });
-    release = lock(dir);
-  }
-  let db: PGlite;
+/**
+ * Opens a database, creating its tables if needed. `target` is a `postgres://` address, or a
+ * folder for the built-in Postgres. Without it the database lives in memory.
+ */
+export async function openStore(target?: string): Promise<Store> {
+  const db = await openDriver(target);
   try {
-    db = await PGlite.create(dir ? `${dir}/pg` : undefined);
     await db.exec(SCHEMA);
   } catch (err) {
-    release();
+    await db.close();
     throw err;
   }
 
   return {
+    async createUser(email, passwordHash) {
+      const { rows } = await db.query<User>(
+        "INSERT INTO users (email, password_hash) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING RETURNING id, email",
+        [email, passwordHash],
+      );
+      return rows[0];
+    },
+
+    async findUser(email) {
+      const { rows } = await db.query<User & { passwordHash: string }>(
+        `SELECT id, email, password_hash AS "passwordHash" FROM users WHERE email = $1`,
+        [email],
+      );
+      return rows[0];
+    },
+
+    async createSession(userId, tokenHash, expiresAt) {
+      await db.query("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)", [
+        tokenHash,
+        userId,
+        expiresAt.toISOString(),
+      ]);
+    },
+
+    async sessionUser(tokenHash, now) {
+      const { rows } = await db.query<User>(
+        `SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_hash = $1 AND s.expires_at > $2`,
+        [tokenHash, now.toISOString()],
+      );
+      return rows[0];
+    },
+
+    async deleteSession(tokenHash) {
+      await db.query("DELETE FROM sessions WHERE token_hash = $1", [tokenHash]);
+    },
+
     async addRepo(path) {
       const { rows } = await db.query<Repo>(
         `INSERT INTO repos (path) VALUES ($1)
@@ -122,12 +166,6 @@ export async function openStore(dir?: string): Promise<Store> {
       return { status: "ok", ...run, findings: findings.rows };
     },
 
-    async close() {
-      try {
-        await db.close();
-      } finally {
-        release();
-      }
-    },
+    close: () => db.close(),
   };
 }

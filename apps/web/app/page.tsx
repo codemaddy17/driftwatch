@@ -20,7 +20,13 @@ export default function Home() {
         </a>
         <nav aria-label="Primary">
           <a href="#how">How it works</a>
-          <a href={REPO}>GitHub</a>
+          <a href={REPO} className={s.wide}>
+            GitHub
+          </a>
+          <a href="/login">Log in</a>
+          <a href="/signup" className={s.signup}>
+            Sign up
+          </a>
         </nav>
       </header>
 
