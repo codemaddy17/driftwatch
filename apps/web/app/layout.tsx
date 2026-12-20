@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Familjen_Grotesk, Martian_Mono } from "next/font/google";
+import { Anybody, Martian_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const text = Familjen_Grotesk({
+const head = Anybody({
   subsets: ["latin"],
-  variable: "--font-familjen",
+  axes: ["wdth"],
+  variable: "--font-anybody",
+  display: "swap",
+});
+
+const text = Schibsted_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-schibsted",
   display: "swap",
 });
 
@@ -22,12 +29,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbfefb",
+  themeColor: "#ff3d22",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${text.variable} ${mono.variable}`}>
+    <html lang="en" className={`${head.variable} ${text.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

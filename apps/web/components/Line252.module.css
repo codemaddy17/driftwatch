@@ -1,0 +1,147 @@
+.section {
+  position: relative;
+  z-index: 1;
+  background: var(--maroon);
+  color: var(--pink);
+}
+
+.pin {
+  display: grid;
+  gap: 2rem;
+  padding: 5rem var(--gutter);
+}
+
+.h2 {
+  font-size: min(16vw, 22svh);
+}
+
+.code {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-code);
+  font-stretch: 75%;
+  font-size: clamp(0.6875rem, 3.3vw, 2.25rem);
+  line-height: 1.9;
+}
+
+.code li {
+  display: flex;
+  white-space: pre;
+}
+
+.n {
+  width: 3.25em;
+  flex: none;
+  color: var(--dusk);
+}
+
+.token {
+  position: relative;
+  display: inline-block;
+  font-weight: 700;
+  color: var(--hot);
+}
+
+.ghost {
+  display: inline-block;
+}
+
+.top,
+.bottom {
+  display: none;
+}
+
+.undef {
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-stretch: 60%;
+  font-size: min(21vw, 46svh);
+  line-height: 0.85;
+  color: var(--tomato);
+}
+
+.why {
+  max-width: 38rem;
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  line-height: 1.4;
+}
+
+.section[data-live] {
+  height: 380vh;
+}
+
+.section[data-live] .pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  overflow: hidden;
+  padding-block: clamp(3rem, 8svh, 6rem);
+}
+
+.section[data-live] .h2 {
+  opacity: var(--title, 1);
+}
+
+.section[data-live] .code li:not(:has(.token)),
+.section[data-live] li:has(.token) .n {
+  opacity: var(--rest, 1);
+}
+
+.section[data-live] .code {
+  justify-self: start;
+}
+
+.section[data-live] .ghost {
+  opacity: 0;
+}
+
+/* The value tears along a jagged line and the halves slide apart. */
+.section[data-live] .top,
+.section[data-live] .bottom {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.section[data-live] .top {
+  clip-path: polygon(0 -20%, 100% -20%, 100% 38%, 86% 55%, 74% 41%, 61% 60%, 47% 44%, 33% 62%, 20% 45%, 9% 58%, 0 47%);
+  transform: translate(calc(var(--split, 0) * -6%), calc(var(--split, 0) * -330%)) rotate(calc(var(--split, 0) * -5deg));
+}
+
+.section[data-live] .bottom {
+  clip-path: polygon(0 47%, 9% 58%, 20% 45%, 33% 62%, 47% 44%, 61% 60%, 74% 41%, 86% 55%, 100% 38%, 100% 120%, 0 120%);
+  transform: translate(calc(var(--split, 0) * 5%), calc(var(--split, 0) * 420%)) rotate(calc(var(--split, 0) * 4deg));
+}
+
+.section[data-live] .undef {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 120ms linear,
+    transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+
+.section[data-live] .why {
+  position: absolute;
+  inset: auto var(--gutter) clamp(1.75rem, 7svh, 4rem);
+  opacity: 0;
+  transition: opacity 250ms linear;
+}
+
+.section[data-live][data-broken] .undef {
+  opacity: 1;
+  transform: none;
+}
+
+.section[data-live][data-broken] .why {
+  opacity: 1;
+  transition-delay: 200ms;
+}
