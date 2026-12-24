@@ -19,8 +19,8 @@ pnpm --filter @driftwatch/scanner scan path/to/repo
 ## How it works
 
 The TypeScript type checker resolves each property access, destructuring and object literal
-to the declaration it refers to. If that declaration lives in a provider's package (for now
-`stripe`), it is a usage site. Look-alike fields on the app's own types are never reported.
+to the declaration it refers to. If that declaration lives in a provider's package (`stripe`,
+`openai` or `twilio`), it is a usage site. Look-alike fields on the app's own types are never reported.
 
 Symbols are named after the SDK's own declarations, which Stripe generates from its OpenAPI
 spec. `Customer.email` corresponds to the `email` property of the `customer` schema.
@@ -44,3 +44,12 @@ relies on.
 - Only the root `tsconfig.json` is used. Solution-style configs, and repos without one, fall back
   to scanning every source file under the root. Monorepos with several tsconfigs are not handled yet.
 - TS/JS only. Other languages will need a separate extractor.
+
+## OpenAI and Twilio
+
+- OpenAI: methods on resource classes are calls, interface properties are fields and params, and resource
+  accessors (`openai.chat`, `beta.chat`) count as fields, so a resource that moves is caught. The SDK's
+  bundled `_vendor` code and `internal` folder are left out.
+- Twilio: response fields live on `…Instance` classes, so public class properties count; `_`-prefixed
+  members are internals. Type names repeat across products, so symbols are qualified by
+  `lib/rest/<product>/<version>/`: `api.v2010.MessageInstance.sid`.

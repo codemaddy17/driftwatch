@@ -66,6 +66,8 @@ export const SCHEMA = `
     findings         jsonb NOT NULL,
     created_at       timestamptz NOT NULL DEFAULT now()
   );
+  ALTER TABLE reports ADD COLUMN IF NOT EXISTS provider text NOT NULL DEFAULT 'stripe';
+  CREATE INDEX IF NOT EXISTS reports_by_provider ON reports (watch_id, provider, id DESC);
   CREATE INDEX IF NOT EXISTS watches_by_user ON watches (user_id, id);
   CREATE INDEX IF NOT EXISTS reports_by_watch ON reports (watch_id, id DESC);
   CREATE INDEX IF NOT EXISTS attempts_by_key ON attempts (key, at);

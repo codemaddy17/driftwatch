@@ -3,6 +3,7 @@ import { claudeFixer, type ParseClient } from "../src/claude.ts";
 import type { FileFixRequest } from "../src/fix.ts";
 
 const request: FileFixRequest = {
+  provider: "Stripe",
   file: "src/pay.ts",
   content: 'stripe.paymentIntents.create({ amount, payment_method_types: ["card"] });\n',
   findings: [
@@ -63,6 +64,7 @@ describe("claudeFixer", () => {
     expect(prompt).toContain("src/pay.ts");
     expect(prompt).toContain("payment_method_types is no longer accepted");
     expect(prompt).toContain("2026-12-16.endive");
+    expect(prompt).toContain("Stripe");
     expect(prompt).toContain("line 1");
   });
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { CheckResult } from "@driftwatch/core";
+import { providerName, type CheckResult } from "@driftwatch/core";
 import { applyEdits, type Edit } from "./edits.ts";
 
 /** One affected line, as the fixer sees it. */
@@ -14,6 +14,8 @@ export interface LineFinding {
 }
 
 export interface FileFixRequest {
+  /** The provider, for people: Stripe, OpenAI, Twilio. */
+  provider: string;
   /** Relative to the repo root, forward slashes. */
   file: string;
   content: string;
@@ -104,7 +106,14 @@ export async function fixRepo({ root, result, fixer, recheck, runTests, testComm
     const content = fs.readFileSync(abs, "utf8");
     let fix: FileFix;
     try {
-      fix = await fixer({ file, content, findings, fromVersion: result.from.version, toVersion: result.to.version });
+      fix = await fixer({
+        provider: providerName(result.provider),
+        file,
+        content,
+        findings,
+        fromVersion: result.from.version,
+        toVersion: result.to.version,
+      });
     } catch (err) {
       skipped.push({ file, reason: `Couldn't get a fix: ${err instanceof Error ? err.message : String(err)}` });
       continue;
@@ -123,7 +132,7 @@ export async function fixRepo({ root, result, fixer, recheck, runTests, testComm
     fixed.push({ file, explanation: fix.explanation, findings });
   }
 
-  const title = `Prepare for Stripe ${result.to.version} (Driftwatch)`;
+  const title = `Prepare for ${providerName(result.provider)} ${result.to.version} (Driftwatch)`;
   const base = { fixed, skipped, title };
   if (fixed.length === 0) return { ...base, status: "nothing", resolved: 0, body: "" };
 
@@ -165,7 +174,7 @@ function prBody(
   tests: TestRun | undefined,
 ): string {
   const out: string[] = [
-    `Driftwatch found code that breaks when this repo moves from Stripe **${r.from.version}** to **${r.to.version}**. These edits are meant to work on both versions, so this can merge before the upgrade.`,
+    `Driftwatch found code that breaks when this repo moves from ${providerName(r.provider)} **${r.from.version}** to **${r.to.version}**. These edits are meant to work on both versions, so this can merge before the upgrade.`,
     "",
     "## What changed",
   ];

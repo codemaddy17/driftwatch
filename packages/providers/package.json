@@ -14,11 +14,14 @@
     "gen-stripe-methods": "node scripts/gen-stripe-methods.ts",
     "stripe-diff": "node scripts/stripe-diff.ts"
   },
-  "devDependencies": {
+  "dependencies": {
     "@driftwatch/scanner": "workspace:*",
+    "typescript": "~5.9.3"
+  },
+  "devDependencies": {
     "@types/node": "^26.6.11",
+    "openai": "6.49.0",
     "stripe": "23.3.0",
-    "typescript": "~5.9.3",
     "vitest": "^5.1.2"
   }
 }

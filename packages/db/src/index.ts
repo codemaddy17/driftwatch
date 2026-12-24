@@ -44,8 +44,10 @@ export interface Watch {
   createdAt: Date;
 }
 
-/** What one `driftwatch check` run sent for a watch. */
+/** What one `driftwatch check` run sent for a watch, for one provider. */
 export interface Report {
+  /** stripe, openai or twilio. */
+  provider: string;
   fromTag: string;
   toTag: string;
   upstreamChanges: number;
@@ -88,8 +90,8 @@ export interface Store {
   lastOkRun(repoId: number): Promise<OkRun | undefined>;
   addWatch(userId: number, name: string, tokenHash: string): Promise<Watch>;
   countWatches(userId: number): Promise<number>;
-  /** The user's watches, oldest first, each with its latest report. */
-  listWatches(userId: number): Promise<(Watch & { last?: Report })[]>;
+  /** The user's watches, oldest first, each with its latest report per provider (sorted by provider). */
+  listWatches(userId: number): Promise<(Watch & { reports: Report[] })[]>;
   /** The watch, with where its owner wants alerts sent. */
   watchForToken(tokenHash: string): Promise<(Watch & { email: string; slackWebhook?: string }) | undefined>;
   slackWebhook(userId: number): Promise<string | undefined>;
@@ -98,12 +100,12 @@ export interface Store {
   /** Deletes the watch and its reports. False if it isn't this user's. */
   removeWatch(userId: number, id: number): Promise<boolean>;
   saveReport(watchId: number, report: NewReport): Promise<void>;
-  lastReport(watchId: number): Promise<Report | undefined>;
+  lastReport(watchId: number, provider: string): Promise<Report | undefined>;
   close(): Promise<void>;
 }
 
 const WATCH_COLUMNS = `id, user_id AS "userId", name, created_at AS "createdAt"`;
-const REPORT_COLUMNS = `from_tag AS "fromTag", to_tag AS "toTag", upstream_changes AS "upstreamChanges",
+const REPORT_COLUMNS = `provider, from_tag AS "fromTag", to_tag AS "toTag", upstream_changes AS "upstreamChanges",
   sites, unresolved, findings, created_at AS "createdAt"`;
 
 /**
@@ -294,17 +296,19 @@ export async function openStore(target?: string): Promise<Store> {
     },
 
     async listWatches(userId) {
-      const { rows } = await db.query<Watch & { last: Report | null }>(
+      const { rows } = await db.query<Watch & { reports: (Omit<Report, "createdAt"> & { createdAt: string })[] }>(
         `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt",
-                (SELECT row_to_json(r) FROM (
-                   SELECT ${REPORT_COLUMNS} FROM reports WHERE watch_id = w.id ORDER BY id DESC LIMIT 1
-                 ) r) AS last
+                (SELECT coalesce(json_agg(row_to_json(r) ORDER BY r.provider), '[]'::json) FROM (
+                   SELECT DISTINCT ON (provider) ${REPORT_COLUMNS}
+                   FROM reports WHERE watch_id = w.id ORDER BY provider, id DESC
+                 ) r) AS reports
          FROM watches w WHERE w.user_id = $1 ORDER BY w.id`,
         [userId],
       );
-      return rows.map(({ last, ...watch }) =>
-        last ? { ...watch, last: { ...last, createdAt: new Date(last.createdAt) } } : watch,
-      );
+      return rows.map(({ reports, ...watch }) => ({
+        ...watch,
+        reports: reports.map((r) => ({ ...r, createdAt: new Date(r.createdAt) })),
+      }));
     },
 
     async watchForToken(tokenHash) {
@@ -336,16 +340,16 @@ export async function openStore(target?: string): Promise<Store> {
 
     async saveReport(watchId, r) {
       await db.query(
-        `INSERT INTO reports (watch_id, from_tag, to_tag, upstream_changes, sites, unresolved, findings)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [watchId, r.fromTag, r.toTag, r.upstreamChanges, r.sites, r.unresolved, JSON.stringify(r.findings)],
+        `INSERT INTO reports (watch_id, provider, from_tag, to_tag, upstream_changes, sites, unresolved, findings)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [watchId, r.provider, r.fromTag, r.toTag, r.upstreamChanges, r.sites, r.unresolved, JSON.stringify(r.findings)],
       );
     },
 
-    async lastReport(watchId) {
+    async lastReport(watchId, provider) {
       const { rows } = await db.query<Report>(
-        `SELECT ${REPORT_COLUMNS} FROM reports WHERE watch_id = $1 ORDER BY id DESC LIMIT 1`,
-        [watchId],
+        `SELECT ${REPORT_COLUMNS} FROM reports WHERE watch_id = $1 AND provider = $2 ORDER BY id DESC LIMIT 1`,
+        [watchId, provider],
       );
       return rows[0];
     },

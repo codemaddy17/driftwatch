@@ -5,6 +5,7 @@ import { checkJson, finding } from "./fixtures.ts";
 describe("parseReport", () => {
   it("flattens each site of each finding into a stored finding", () => {
     expect(parseReport(checkJson([finding([{ file: "a.ts", line: 1, column: 2 }, { file: "b.ts", line: 3, column: 4 }])]))).toEqual({
+      provider: "stripe",
       fromTag: "v1442",
       toTag: "v2608",
       upstreamChanges: 65,
@@ -15,6 +16,16 @@ describe("parseReport", () => {
         { kind: "param_removed", symbol: "PaymentIntentCreateParams.payment_method_types", detail: "payment_method_types is no longer accepted", file: "b.ts", line: 3, column: 4 },
       ],
     });
+  });
+
+  it("reads OpenAI and Twilio reports, whose versions are SDK versions", () => {
+    const r = parseReport({ ...checkJson(), provider: "openai", from: { tag: "6.49.0", version: "6.49.0" }, to: { tag: "7.82.1", version: "7.82.1" } });
+    expect(r).toMatchObject({ provider: "openai", fromTag: "6.49.0", toTag: "7.82.1" });
+    expect(parseReport({ ...checkJson(), provider: "twilio", from: { tag: "v1442", version: "x" } })).toBeUndefined();
+  });
+
+  it("rejects a provider it doesn't know", () => {
+    expect(parseReport({ ...checkJson(), provider: "acme" })).toBeUndefined();
   });
 
   it("rejects a missing to.tag", () => {

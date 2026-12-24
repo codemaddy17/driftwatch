@@ -1,8 +1,8 @@
 import { digest, newToken, type Send } from "@driftwatch/auth";
 import { unseen, type NewReport, type Report, type StoredFinding, type Store, type Watch } from "@driftwatch/db";
-import { parseReport } from "./parse.ts";
+import { parseReport, PROVIDERS } from "./parse.ts";
 
-export { parseReport } from "./parse.ts";
+export { parseReport, PROVIDERS } from "./parse.ts";
 
 export type Result = { ok: true } | { ok: false; error: string };
 export type SlackStatus = { connected: true; ending: string } | { connected: false };
@@ -17,7 +17,7 @@ export type IngestResult =
 export interface Watches {
   /** Starts watching a repo. The token is only ever returned here. */
   add(userId: number, name: string): Promise<AddResult>;
-  list(userId: number): Promise<(Watch & { last?: Report })[]>;
+  list(userId: number): Promise<(Watch & { reports: Report[] })[]>;
   remove(userId: number, id: number): Promise<boolean>;
   /** Saves a report sent with a watch's token, and emails its owner about breakage they haven't seen. */
   ingest(token: string, body: unknown): Promise<IngestResult>;
@@ -70,7 +70,8 @@ export function createWatches(
     const lines = found.slice(0, EMAIL_LINES).map((f) => `  ${f.file}:${f.line}  ${f.detail}`);
     if (n > EMAIL_LINES) lines.push(`  ...and ${n - EMAIL_LINES} more`);
     const summary = `${n} new line${n === 1 ? "" : "s"} break${n === 1 ? "s" : ""} in ${watch.name}`;
-    const body = `Stripe ${report.fromTag} -> ${report.toTag}\n\n${lines.join("\n")}\n\nSee everything: ${appUrl}/account\n`;
+    const name = PROVIDERS[report.provider]?.name ?? report.provider;
+    const body = `${name} ${report.fromTag} -> ${report.toTag}\n\n${lines.join("\n")}\n\nSee everything: ${appUrl}/account\n`;
 
     // Each channel on its own: one failing must not stop the other.
     const deliveries: Promise<void>[] = [send({ to: watch.email, subject: `Driftwatch: ${summary}`, text: body })];
@@ -112,7 +113,7 @@ export function createWatches(
       const report = parseReport(body);
       if (!report) return { ok: false, status: 400, error: "That isn't output from driftwatch check --json." };
 
-      const before = await store.lastReport(watch.id);
+      const before = await store.lastReport(watch.id, report.provider);
       await store.saveReport(watch.id, report);
       const found = unseen(report.findings, before?.findings ?? []);
       if (found.length > 0) await alert(watch, found, report);
@@ -125,7 +126,7 @@ export function createWatches(
         return { ok: false, error: "Paste a Slack incoming webhook URL: https://hooks.slack.com/services/…" };
       }
       try {
-        await postSlack(url, "Driftwatch is connected. New Stripe breakage in your watched repos will show up here.");
+        await postSlack(url, "Driftwatch is connected. New breakage in your watched repos (Stripe, OpenAI or Twilio) will show up here.");
       } catch {
         return { ok: false, error: "Slack didn't accept a test message at that URL. Check it and try again." };
       }

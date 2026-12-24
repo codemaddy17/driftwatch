@@ -11,6 +11,15 @@ export interface Provider {
   normalize?: (symbol: string) => string;
   /** True for a property, given its declared type's text, that is SDK plumbing rather than API data. */
   isPlumbing?: (typeText: string) => boolean;
+  /** True for a file, by its path inside the package, that holds SDK internals rather than API surface. */
+  isInternalPath?: (pathInPackage: string) => boolean;
+  /** True for a member name that is SDK internals rather than API surface. */
+  isInternal?: (name: string) => boolean;
+  /**
+   * Count public properties declared on classes as API data. Off by default: most SDKs put plumbing
+   * on classes (`Stripe#customers`), but some declare response fields there (Twilio's `MessageInstance`).
+   */
+  classProperties?: boolean;
 }
 
 /**

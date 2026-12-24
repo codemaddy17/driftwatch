@@ -6,6 +6,7 @@ import { AccountShell } from "@/components/AccountShell";
 import { AddRepo } from "@/components/AddRepo";
 import { AuthForm } from "@/components/AuthForm";
 import { SlackForm } from "@/components/SlackForm";
+import { PROVIDERS } from "@driftwatch/watch";
 import { currentUser, watches } from "@/lib/session";
 import { workflowYaml } from "@/lib/workflow";
 
@@ -21,47 +22,49 @@ export default async function AccountPage() {
 
   return (
     <AccountShell title="You’re in.">
-      {repos.map((repo) => {
-        const last = repo.last;
-        const lines = last?.findings.length ?? 0;
-        return (
-          <section key={repo.id} className={s.panel} aria-labelledby={`repo-${repo.id}`}>
-            <h2 id={`repo-${repo.id}`} className={s.repo}>
-              {repo.name}
-            </h2>
-            {!last ? (
-              <p>Waiting for the first report. Run the workflow from the repo&rsquo;s Actions tab to send one now.</p>
-            ) : (
-              <>
-                <p>
-                  Checked {when(last.createdAt)}: Stripe {last.fromTag} → {last.toTag}.{" "}
-                  {lines === 0
-                    ? `None of ${last.upstreamChanges} breaking changes reach this code.`
-                    : `${lines} line${lines === 1 ? "" : "s"} break.`}
-                </p>
-                {lines > 0 ? (
-                  <ul className={s.findings}>
-                    {last.findings.map((f, i) => (
-                      <li key={i}>
-                        <code>
-                          {f.file}:{f.line}
-                        </code>{" "}
-                        {f.detail}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </>
-            )}
-            <form action={removeWatch}>
-              <input type="hidden" name="id" value={repo.id} />
-              <button type="submit" className={s.quiet}>
-                Stop watching
-              </button>
-            </form>
-          </section>
-        );
-      })}
+      {repos.map((repo) => (
+        <section key={repo.id} className={s.panel} aria-labelledby={`repo-${repo.id}`}>
+          <h2 id={`repo-${repo.id}`} className={s.repo}>
+            {repo.name}
+          </h2>
+          {repo.reports.length === 0 ? (
+            <p>Waiting for the first report. Run the workflow from the repo&rsquo;s Actions tab to send one now.</p>
+          ) : (
+            repo.reports.map((report) => {
+              const lines = report.findings.length;
+              return (
+                <div key={report.provider} className={s.report}>
+                  <p>
+                    <strong>{PROVIDERS[report.provider]?.name ?? report.provider}</strong> {report.fromTag} →{" "}
+                    {report.toTag}, checked {when(report.createdAt)}.{" "}
+                    {lines === 0
+                      ? `None of ${report.upstreamChanges} breaking changes reach this code.`
+                      : `${lines} line${lines === 1 ? "" : "s"} break.`}
+                  </p>
+                  {lines > 0 ? (
+                    <ul className={s.findings}>
+                      {report.findings.map((f, i) => (
+                        <li key={i}>
+                          <code>
+                            {f.file}:{f.line}
+                          </code>{" "}
+                          {f.detail}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              );
+            })
+          )}
+          <form action={removeWatch}>
+            <input type="hidden" name="id" value={repo.id} />
+            <button type="submit" className={s.quiet}>
+              Stop watching
+            </button>
+          </form>
+        </section>
+      ))}
       <AddRepo workflow={workflowYaml()} />
       {slack.connected ? (
         <form action={disconnectSlack} className={s.panel}>

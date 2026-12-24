@@ -204,19 +204,29 @@ function describe(decl: ts.Declaration, owner: ReturnType<typeof providerLookup>
   if (!owned) return undefined;
   // Methods are calls. Properties count only on data shapes (interfaces), not on SDK classes:
   // class properties such as `Stripe#customers` are plumbing, not API surface.
+  const { provider, pathInPackage } = owned;
+  if (provider.isInternalPath?.(pathInPackage)) return undefined;
+  const classProperty = provider.classProperties === true && ts.isPropertyDeclaration(decl) && isPublic(decl);
   const member =
     ts.isMethodDeclaration(decl) || ts.isMethodSignature(decl)
       ? "method"
-      : ts.isPropertySignature(decl)
+      : ts.isPropertySignature(decl) || classProperty
         ? "property"
         : undefined;
   if (!member) return undefined;
-  const { provider, pathInPackage } = owned;
-  if (ts.isPropertySignature(decl) && decl.type && provider.isPlumbing?.(decl.type.getText())) {
+  const name = ts.getNameOfDeclaration(decl)?.getText();
+  if (name && provider.isInternal?.(name)) return undefined;
+  if ((ts.isPropertySignature(decl) || ts.isPropertyDeclaration(decl)) && decl.type && provider.isPlumbing?.(decl.type.getText())) {
     return undefined;
   }
   const qualified = withNamespaces(provider.namespaceOf?.(pathInPackage) ?? [], qualifiedName(decl));
   return { provider, member, symbol: provider.normalize?.(qualified) ?? qualified };
+}
+
+function isPublic(decl: ts.PropertyDeclaration): boolean {
+  if (ts.isPrivateIdentifier(decl.name)) return false;
+  const flags = ts.getCombinedModifierFlags(decl);
+  return (flags & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected | ts.ModifierFlags.Static)) === 0;
 }
 
 function qualifiedName(decl: ts.Declaration): string {

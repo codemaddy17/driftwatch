@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { check, type CheckResult } from "./check.ts";
+import { check, providerName, providersUsed, type CheckResult } from "./check.ts";
 
-const USAGE = `usage: driftwatch check [path] [--from <tag>] [--to <tag>] [--json]
+const USAGE = `usage: driftwatch check [path] [--provider <id>] [--from <version>] [--to <version>] [--json]
+       driftwatch providers [path]
 
-Shows which lines of the repo at [path] (default: .) break when its Stripe
-integration moves between two stripe/openapi release tags.
+check shows which lines of the repo at [path] (default: .) break when one of its
+SDKs moves to a newer version. providers lists the SDKs the repo uses.
 
-  --from <tag>   tag to upgrade from (default: the one the installed stripe SDK was built from)
-  --to <tag>     tag to upgrade to (default: the latest)
-  --json         print the full result as JSON
+  --provider <id>    stripe, openai or twilio (default: the only one the repo uses)
+  --from <version>   version to upgrade from (default: what's installed). For Stripe,
+                     a stripe/openapi release tag such as v2442.
+  --to <version>     version to upgrade to (default: the latest)
+  --json             print the full result as JSON
 
 Exit status: 0 nothing affected, 1 something affected, 2 usage or setup error.
 `;
@@ -22,6 +25,7 @@ async function main(argv: string[]): Promise<number> {
       args: argv,
       allowPositionals: true,
       options: {
+        provider: { type: "string" },
         from: { type: "string" },
         to: { type: "string" },
         json: { type: "boolean", default: false },
@@ -38,6 +42,15 @@ async function main(argv: string[]): Promise<number> {
     process.stdout.write(USAGE);
     return 0;
   }
+  if (command === "providers" && extra.length === 0) {
+    try {
+      for (const id of providersUsed(target)) process.stdout.write(`${id}\n`);
+      return 0;
+    } catch (err) {
+      process.stderr.write(`driftwatch: ${(err as Error).message}\n`);
+      return 2;
+    }
+  }
   if (command !== "check" || extra.length > 0) {
     process.stderr.write(USAGE);
     return 2;
@@ -45,7 +58,7 @@ async function main(argv: string[]): Promise<number> {
 
   let result: CheckResult;
   try {
-    result = await check(target, { from: values.from, to: values.to });
+    result = await check(target, { provider: values.provider, from: values.from, to: values.to });
   } catch (err) {
     process.stderr.write(`driftwatch: ${(err as Error).message}\n`);
     return 2;
@@ -67,8 +80,9 @@ async function main(argv: string[]): Promise<number> {
 
 function render(r: CheckResult): string {
   const out: string[] = [];
-  const sdk = r.sdkVersion ? `stripe@${r.sdkVersion}, ` : "";
-  out.push(`Stripe ${r.from.tag} (${r.from.version}) -> ${r.to.tag} (${r.to.version})`);
+  const sdk = r.sdkVersion ? `${r.provider}@${r.sdkVersion}, ` : "";
+  const v = (x: CheckResult["from"]) => (x.tag === x.version ? x.tag : `${x.tag} (${x.version})`);
+  out.push(`${providerName(r.provider)} ${v(r.from)} -> ${v(r.to)}`);
   const rel = path.relative(process.cwd(), r.root);
   const where = rel === "" ? "." : rel.startsWith("..") ? r.root : rel;
   out.push(`${sdk}${r.sitesScanned} usage sites in ${where}`);

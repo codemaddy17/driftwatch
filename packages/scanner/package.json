@@ -20,7 +20,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "openai": "6.49.0",
     "stripe": "23.3.0",
+    "twilio": "5.13.1",
     "vitest": "^5.1.2"
   }
 }

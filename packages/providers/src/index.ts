@@ -5,3 +5,6 @@ export { latestStripeTag, stripeTagForApiVersion } from "./stripe/tags.ts";
 export { flattenStripeSpec, type FlatSpec } from "./stripe/flatten.ts";
 export { stripeSdkMethods, type SdkMethod } from "./stripe/sdk-methods.ts";
 export type { StripeSpec } from "./stripe/spec.ts";
+export { diffSdkVersions } from "./sdk/diff.ts";
+export { fetchSdkPackage, latestSdkVersion } from "./sdk/npm.ts";
+export { sdkSurface, type MemberInfo, type SdkSurface } from "./sdk/surface.ts";
