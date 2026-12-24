@@ -55,6 +55,33 @@ export default function Home() {
         <Match />
         <Line252 />
 
+        <section className={s.limits} aria-labelledby="sdks">
+          <h2 id="sdks">Three SDKs</h2>
+          <dl>
+            <div>
+              <dt>Stripe</dt>
+              <dd>
+                Compares the API descriptions Stripe publishes with every release. On a shop on an older SDK:{" "}
+                <code>payment_method_types is no longer accepted</code>, at <code>src/payments.ts:9</code>.
+              </dd>
+            </div>
+            <div>
+              <dt>OpenAI</dt>
+              <dd>
+                Compares the <code>openai</code> package you have with the newest. On an app built on 4.104:{" "}
+                <code>Beta.chat is no longer in the SDK</code>, at <code>src/ai.ts:5</code>.
+              </dd>
+            </div>
+            <div>
+              <dt>Twilio</dt>
+              <dd>
+                Compares the <code>twilio</code> package you have with the newest, product by product, so a change to
+                Messaging is never confused with one to Conversations.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
         <section className={s.limits}>
           <h2>What it can&rsquo;t see yet</h2>
           <dl>
@@ -77,10 +104,10 @@ export default function Home() {
               <dd>If a field keeps its shape but changes its meaning, you still need the changelog.</dd>
             </div>
             <div>
-              <dt>The fix</dt>
+              <dt>Every fix</dt>
               <dd>
-                It finds the line and you change it. Pull requests with tested fixes are next, and they
-                will never touch your default branch.
+                Turn on fix pull requests and Claude proposes edits, checked by your tests before anything opens.
+                Lines it can&rsquo;t fix safely are left to you, and it never touches your default branch.
               </dd>
             </div>
           </dl>

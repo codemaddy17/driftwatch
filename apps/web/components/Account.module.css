@@ -120,6 +120,28 @@
   font-size: clamp(1.5rem, 4vw, 2rem);
 }
 
+.tools {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid color-mix(in srgb, var(--pink) 30%, transparent);
+}
+
+.tools summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.reveal,
+.inline {
+  display: grid;
+  gap: 1rem;
+}
+
+.inline {
+  margin-top: 1rem;
+}
+
 .report {
   display: grid;
   gap: 0.75rem;

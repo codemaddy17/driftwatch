@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { deleteAccount, disconnectSlack, logOut, removeWatch } from "@/app/actions";
+import { deleteAccount, disconnectSlack, logOut, removeWatch, setEmailAlerts } from "@/app/actions";
 import s from "@/components/Account.module.css";
 import { AccountShell } from "@/components/AccountShell";
 import { AddRepo } from "@/components/AddRepo";
 import { AuthForm } from "@/components/AuthForm";
+import { RepoTools } from "@/components/RepoTools";
 import { SlackForm } from "@/components/SlackForm";
 import { PROVIDERS } from "@driftwatch/watch";
 import { currentUser, watches } from "@/lib/session";
@@ -18,7 +19,7 @@ export default async function AccountPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
   const service = await watches();
-  const [repos, slack] = await Promise.all([service.list(user.id), service.slack(user.id)]);
+  const [repos, { email, slack }] = await Promise.all([service.list(user.id), service.settings(user.id)]);
 
   return (
     <AccountShell title="You’re in.">
@@ -57,6 +58,7 @@ export default async function AccountPage() {
               );
             })
           )}
+          <RepoTools id={repo.id} name={repo.name} slack={repo.slack} />
           <form action={removeWatch}>
             <input type="hidden" name="id" value={repo.id} />
             <button type="submit" className={s.quiet}>
@@ -66,11 +68,23 @@ export default async function AccountPage() {
         </section>
       ))}
       <AddRepo workflow={workflowYaml()} />
+      <form action={setEmailAlerts} className={s.panel}>
+        <input type="hidden" name="on" value={email ? "false" : "true"} />
+        <p>
+          <strong>Email alerts are {email ? "on" : "off"}.</strong>{" "}
+          {email
+            ? `New breakage in your repos is emailed to ${user.email}.`
+            : "New breakage still shows here and in Slack, if connected."}
+        </p>
+        <button type="submit" className={s.quiet}>
+          {email ? "Turn email alerts off" : "Turn email alerts on"}
+        </button>
+      </form>
       {slack.connected ? (
         <form action={disconnectSlack} className={s.panel}>
           <p>
             <strong>Slack alerts are on.</strong> New breakage goes to the channel behind the webhook ending in{" "}
-            <code>…{slack.ending}</code>, as well as to your email.
+            <code>…{slack.ending}</code>, except for repos with a channel of their own.
           </p>
           <button type="submit" className={s.quiet}>
             Disconnect Slack
