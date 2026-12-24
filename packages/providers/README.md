@@ -1,6 +1,6 @@
 # @driftwatch/providers
 
-Turns two versions of a provider's API spec into a list of changes that can break existing
+Turns two versions of a provider's API spec (Stripe) or SDK (OpenAI, Twilio) into a list of changes that can break existing
 code, keyed by the same SDK symbols `@driftwatch/scanner` reports. A change matches a usage
 site when one of `change.symbols` equals `site.symbol` and `change.affects` equals `site.kind`.
 
@@ -54,3 +54,23 @@ all 557 operations, all 11,788 params and 9,917 of 9,918 fields. The one miss,
 `Invoice.subscription`, is a legacy field the SDK no longer declares.
 
 After bumping the `stripe` devDependency, run `gen-stripe-methods`, then `check-symbols`.
+
+## OpenAI and Twilio: SDK diffs
+
+OpenAI and Twilio users meet breaking changes through SDK releases, so for them Driftwatch compares the
+SDK's own type declarations: the installed version against another published one, downloaded from npm and
+cached under the OS temp dir. Both sides are named with the scanner's `describeDeclaration`, so changes
+match usage sites without a name map.
+
+| kind | affects | meaning |
+| --- | --- | --- |
+| `operation_removed` | call | a method is gone |
+| `field_removed` | field | a property of a response type is gone |
+| `param_removed` | param | a property of a request type (`…Params`, `…Param`, `…Options`) is gone |
+| `field_type_changed` | field | a response property can now hold a shape it couldn't, or lost one it had |
+| `param_type_changed` | param | a request property no longer accepts a value it did |
+| `field_now_optional` | field | a required, non-null property may now be missing or null |
+| `param_now_required` | call / param | an optional property became required |
+
+Spellings of the same type are equal (`Array<X>` and `X[]`, `Shared.Meta` and `Meta`). When several
+declarations share a name and disagree, only removal is reported for it.

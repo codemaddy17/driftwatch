@@ -1,5 +1,5 @@
 name: Driftwatch
-description: Finds the lines a Stripe update will break, in your own CI, and sends the results to your Driftwatch account.
+description: Finds the lines a Stripe, OpenAI or Twilio update will break, in your own CI, and sends the results to your Driftwatch account.
 branding:
   icon: alert-triangle
   color: red
@@ -11,11 +11,14 @@ inputs:
   path:
     description: Folder of the app to check, with its dependencies installed.
     default: "."
+  providers:
+    description: Which SDKs to check, separated by spaces or commas (stripe, openai, twilio). Default, every one the app uses.
+    default: ""
   url:
     description: Driftwatch site to report to.
     default: https://driftwatch-peach.vercel.app
   fail-on-breakage:
-    description: Fail the job when a Stripe change reaches your code.
+    description: Fail the job when a change reaches your code.
     default: "false"
   fix:
     description: Open a pull request that fixes the affected lines. Needs anthropic-api-key, and permissions contents and pull-requests set to write.
@@ -44,110 +47,117 @@ runs:
         corepack enable
         pnpm install --frozen-lockfile --ignore-scripts --prod --filter "@driftwatch/fix..."
 
-    - name: Check
+    - name: Check and report
       id: check
       shell: bash
       env:
         APP: ${{ inputs.path }}
         CLI: ${{ github.action_path }}/packages/core/src/cli.ts
-        OUT: ${{ runner.temp }}/driftwatch.json
-      run: |
-        set +e
-        node "$CLI" check "$APP" --json > "$OUT"
-        code=$?
-        set -e
-        if [ "$code" -ge 2 ]; then
-          echo "::error::driftwatch check couldn't run (exit $code)."
-          exit 1
-        fi
-        echo "code=$code" >> "$GITHUB_OUTPUT"
-        node -e '
-          const r = JSON.parse(require("fs").readFileSync(process.env.OUT, "utf8"));
-          const lines = r.findings.flatMap((f) => f.sites.map((s) => `  ${s.file}:${s.line}  ${f.change.detail}`));
-          console.log(`Stripe ${r.from.tag} -> ${r.to.tag}: ${r.upstreamChanges} breaking changes upstream, ${lines.length} line(s) affected here.`);
-          for (const l of lines) console.log(l);
-        '
-
-    - name: Report
-      shell: bash
-      env:
+        PROVIDERS: ${{ inputs.providers }}
         DRIFTWATCH_TOKEN: ${{ inputs.token }}
         URL: ${{ inputs.url }}
-        OUT: ${{ runner.temp }}/driftwatch.json
       run: |
         if [ -z "$DRIFTWATCH_TOKEN" ]; then
           echo "::error::No token. Add the DRIFTWATCH_TOKEN secret from your Driftwatch account page."
           exit 1
         fi
-        curl --fail-with-body -sS -X POST \
-          -H "authorization: Bearer $DRIFTWATCH_TOKEN" \
-          -H "content-type: application/json" \
-          --data-binary @"$OUT" \
-          "${URL%/}/api/report"
-        echo
+        if [ -n "$PROVIDERS" ]; then
+          list=$(echo "$PROVIDERS" | tr ',' ' ')
+        else
+          list=$(node "$CLI" providers "$APP")
+        fi
+        if [ -z "$list" ]; then
+          echo "::error::No Stripe, OpenAI or Twilio SDK usage found in $APP. Are its dependencies installed?"
+          exit 1
+        fi
+        affected=""
+        for p in $list; do
+          case "$p" in stripe|openai|twilio) ;; *) echo "::error::Unknown provider: $p"; exit 1 ;; esac
+          out="$RUNNER_TEMP/driftwatch-$p.json"
+          set +e
+          node "$CLI" check "$APP" --provider "$p" --json > "$out"
+          code=$?
+          set -e
+          if [ "$code" -ge 2 ]; then
+            echo "::error::driftwatch check couldn't run for $p (exit $code)."
+            exit 1
+          fi
+          OUT="$out" node -e '
+            const r = JSON.parse(require("fs").readFileSync(process.env.OUT, "utf8"));
+            const lines = r.findings.flatMap((f) => f.sites.map((s) => `  ${s.file}:${s.line}  ${f.change.detail}`));
+            console.log(`${r.provider} ${r.from.tag} -> ${r.to.tag}: ${r.upstreamChanges} breaking changes upstream, ${lines.length} line(s) affected here.`);
+            for (const l of lines) console.log(l);
+          '
+          curl --fail-with-body -sS -X POST \
+            -H "authorization: Bearer $DRIFTWATCH_TOKEN" \
+            -H "content-type: application/json" \
+            --data-binary @"$out" \
+            "${URL%/}/api/report"
+          echo
+          if [ "$code" -eq 1 ]; then affected="$affected $p"; fi
+        done
+        echo "affected=${affected# }" >> "$GITHUB_OUTPUT"
 
-    - name: Fix
-      id: fix
-      if: inputs.fix == 'true' && steps.check.outputs.code == '1'
+    - name: Fix and open pull requests
+      if: inputs.fix == 'true' && steps.check.outputs.affected != ''
       shell: bash
       env:
         ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GH_TOKEN: ${{ github.token }}
         APP: ${{ inputs.path }}
-        CLI: ${{ github.action_path }}/packages/fix/src/cli.ts
-        OUT: ${{ runner.temp }}/driftwatch.json
-        FIX_OUT: ${{ runner.temp }}/driftwatch-fix
+        FIX_CLI: ${{ github.action_path }}/packages/fix/src/cli.ts
+        AFFECTED: ${{ steps.check.outputs.affected }}
         TEST: ${{ inputs.test-command }}
         MODEL: ${{ inputs.model }}
+        BASE: ${{ github.event.repository.default_branch }}
       run: |
         if [ -z "$ANTHROPIC_API_KEY" ]; then
           echo "::error::fix is on but anthropic-api-key is empty. Add an ANTHROPIC_API_KEY secret and pass it in."
           exit 1
         fi
-        set +e
-        node "$CLI" "$APP" --result "$OUT" --out "$FIX_OUT" --test "$TEST" --model "$MODEL"
-        code=$?
-        set -e
-        case "$code" in
-          0) echo "fixed=true" >> "$GITHUB_OUTPUT" ;;
-          1) echo "Nothing could be fixed automatically; no pull request." ;;
-          3) echo "::warning::The fix didn't pass verification, so no pull request was opened. See the log above." ;;
-          *) echo "::error::driftwatch-fix couldn't run (exit $code)."; exit 1 ;;
-        esac
-
-    - name: Open pull request
-      if: steps.fix.outputs.fixed == 'true'
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        APP: ${{ inputs.path }}
-        OUT: ${{ runner.temp }}/driftwatch.json
-        FIX_OUT: ${{ runner.temp }}/driftwatch-fix
-        BASE: ${{ github.event.repository.default_branch }}
-      run: |
-        tag=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.OUT, "utf8")).to.tag)')
-        if ! [[ "$tag" =~ ^v[0-9]+$ ]]; then echo "::error::Unexpected Stripe tag: $tag"; exit 1; fi
-        branch="driftwatch/stripe-$tag"
         cd "$APP"
-        node -e '
-          const o = JSON.parse(require("fs").readFileSync(process.env.FIX_OUT + "/outcome.json", "utf8"));
-          for (const f of o.fixed) console.log(f.file);
-        ' > "$FIX_OUT/files.txt"
-        if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
-          echo "Branch $branch already exists, so a fix for Stripe $tag was already proposed. Delete that branch to get a new one."
-          while IFS= read -r file; do git checkout -- "$file"; done < "$FIX_OUT/files.txt"
-          exit 0
-        fi
-        git switch -c "$branch"
-        while IFS= read -r file; do git add -- "$file"; done < "$FIX_OUT/files.txt"
-        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-          commit -q -m "$(cat "$FIX_OUT/title.txt")"
-        # A new branch only: never the default branch, never a force-push.
-        git push origin "HEAD:refs/heads/$branch"
-        gh pr create --base "$BASE" --head "$branch" --title "$(cat "$FIX_OUT/title.txt")" --body-file "$FIX_OUT/body.md"
+        start=$(git rev-parse HEAD)
+        for p in $AFFECTED; do
+          out="$RUNNER_TEMP/driftwatch-$p.json"
+          fix_out="$RUNNER_TEMP/driftwatch-fix-$p"
+          set +e
+          node "$FIX_CLI" . --result "$out" --out "$fix_out" --test "$TEST" --model "$MODEL"
+          code=$?
+          set -e
+          case "$code" in
+            0) ;;
+            1) echo "$p: nothing could be fixed automatically; no pull request."; continue ;;
+            3) echo "::warning::$p: the fix didn't pass verification, so no pull request was opened. See the log above."; continue ;;
+            *) echo "::error::driftwatch-fix couldn't run for $p (exit $code)."; exit 1 ;;
+          esac
+          tag=$(OUT="$out" node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.OUT, "utf8")).to.tag)')
+          if ! [[ "$tag" =~ ^v[0-9]+$ || "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Unexpected version: $tag"; exit 1; fi
+          branch="driftwatch/$p-$tag"
+          FIX_OUT="$fix_out" node -e '
+            const o = JSON.parse(require("fs").readFileSync(process.env.FIX_OUT + "/outcome.json", "utf8"));
+            for (const f of o.fixed) console.log(f.file);
+          ' > "$fix_out/files.txt"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "Branch $branch already exists, so a fix for $p $tag was already proposed. Delete that branch to get a new one."
+            while IFS= read -r file; do git checkout -- "$file"; done < "$fix_out/files.txt"
+            continue
+          fi
+          git switch -q -c "$branch"
+          while IFS= read -r file; do git add -- "$file"; done < "$fix_out/files.txt"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "$(cat "$fix_out/title.txt")"
+          # A new branch only: never the default branch, never a force-push.
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base "$BASE" --head "$branch" --title "$(cat "$fix_out/title.txt")" --body-file "$fix_out/body.md"
+          # Back to the code as checked out, for the next provider's fix.
+          git checkout -q "$start"
+        done
 
     - name: Fail on breakage
-      if: inputs.fail-on-breakage == 'true' && steps.check.outputs.code == '1'
+      if: inputs.fail-on-breakage == 'true' && steps.check.outputs.affected != ''
       shell: bash
+      env:
+        AFFECTED: ${{ steps.check.outputs.affected }}
       run: |
-        echo "::error::A Stripe change reaches this code. See the lines above."
+        echo "::error::A change reaches this code ($AFFECTED). See the lines above."
         exit 1

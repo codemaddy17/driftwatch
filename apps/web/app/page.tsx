@@ -36,8 +36,8 @@ export default function Home() {
             <h1 className={s.statement}>Your code is about to break.</h1>
             <div className={s.intro} data-from="0" data-to="0.07">
               <p>
-                Stripe changes its API. Driftwatch checks your TypeScript or JavaScript and shows you the
-                exact lines that will stop working.
+                Stripe, OpenAI and Twilio change their APIs. Driftwatch checks your TypeScript or JavaScript
+                and shows you the exact lines that will stop working.
               </p>
               <a href="#run" className={s.button}>
                 Check your code
@@ -60,7 +60,10 @@ export default function Home() {
           <dl>
             <div>
               <dt>Other APIs</dt>
-              <dd>Stripe&rsquo;s Node SDK only, for now. OpenAI and Twilio are planned.</dd>
+              <dd>
+                The Node SDKs of Stripe, OpenAI and Twilio only. For OpenAI and Twilio it compares SDK types, so an
+                API change that keeps the same types isn&rsquo;t seen.
+              </dd>
             </div>
             <div>
               <dt>Untyped values</dt>
@@ -103,7 +106,7 @@ export default function Home() {
       </main>
 
       <footer className={s.footer}>
-        <p>Open source under the MIT license. Not affiliated with Stripe.</p>
+        <p>Open source under the MIT license. Not affiliated with Stripe, OpenAI or Twilio.</p>
         <a href={`${REPO}#roadmap`}>Roadmap</a>
         <a href="/privacy">Privacy</a>
       </footer>

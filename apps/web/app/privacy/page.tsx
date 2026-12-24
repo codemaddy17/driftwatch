@@ -28,8 +28,8 @@ export default function PrivacyPage() {
         <p>
           <strong>Your code:</strong> the checker and watcher run on your machine, and the GitHub Action runs in your
           own GitHub Actions job. We never receive your code. When you watch a repo from your account, the Action sends
-          us its results: the two Stripe versions compared, a few counts, and for each affected line its file path,
-          line number and the Stripe change that reaches it. Stopping watching or deleting your account removes them.
+          us its results: the two versions compared, a few counts, and for each affected line its file path, line
+          number and the change that reaches it. Stopping watching or deleting your account removes them.
         </p>
         <p>
           <strong>Fix pull requests:</strong> if you turn on <code>fix</code> in the GitHub Action, the files with

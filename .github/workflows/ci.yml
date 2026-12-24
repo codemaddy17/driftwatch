@@ -30,20 +30,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Runs the GitHub Action on a small app on an old SDK, reporting to a stub server.
+  # Runs the GitHub Action on a small app on old Stripe and OpenAI SDKs, reporting to a stub server.
   action:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Make a small app on stripe@18
+      - name: Make a small app on stripe@18 and openai@4
         run: |
           mkdir -p "$RUNNER_TEMP/shop/src" && cd "$RUNNER_TEMP/shop"
-          echo '{"name":"shop","private":true,"type":"module","dependencies":{"stripe":"18.0.0"}}' > package.json
+          echo '{"name":"shop","private":true,"type":"module","dependencies":{"stripe":"18.0.0","openai":"4.104.0"}}' > package.json
           echo '{"compilerOptions":{"strict":true,"module":"nodenext","target":"es2022"},"include":["src"]}' > tsconfig.json
           printf '%s\n' 'import Stripe from "stripe";' \
             'const stripe = new Stripe("");' \
             'export const charge = () => stripe.paymentIntents.create({ amount: 1, currency: "usd", payment_method_types: ["card"] });' \
             > src/pay.ts
+          printf '%s\n' 'import OpenAI from "openai";' \
+            'const openai = new OpenAI({ apiKey: "x" });' \
+            'export const parse = () => openai.beta.chat.completions.parse({ model: "gpt-4o", messages: [] });' \
+            > src/ai.ts
           npm install --ignore-scripts --no-audit --no-fund
       - name: Start a stub report server
         run: |
@@ -52,7 +56,7 @@ jobs:
             http.createServer((req, res) => {
               let b = ""; req.on("data", (c) => (b += c));
               req.on("end", () => {
-                fs.writeFileSync(process.env.RUNNER_TEMP + "/got.json", JSON.stringify({ url: req.url, auth: req.headers.authorization, body: b }));
+                fs.appendFileSync(process.env.RUNNER_TEMP + "/got.jsonl", JSON.stringify({ url: req.url, auth: req.headers.authorization, body: b }) + "\n");
                 res.setHeader("content-type", "application/json");
                 res.end("{\"ok\":true}");
               });
@@ -64,13 +68,13 @@ jobs:
           token: dw_ci
           path: ${{ runner.temp }}/shop
           url: http://localhost:8787
-      - name: The report arrived with the breakage
+      - name: One report per provider arrived, each with the breakage
         run: |
           node -e '
-            const g = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/got.json", "utf8"));
-            const b = JSON.parse(g.body);
-            if (g.url !== "/api/report" || g.auth !== "Bearer dw_ci" || b.findings.length === 0) {
-              console.error(g); process.exit(1);
-            }
-            console.log(`ok: ${b.findings.length} finding(s) reported`);
+            const lines = require("fs").readFileSync(process.env.RUNNER_TEMP + "/got.jsonl", "utf8").trim().split("\n").map(JSON.parse);
+            const reports = lines.map((g) => ({ ...g, body: JSON.parse(g.body) }));
+            const providers = reports.map((r) => r.body.provider).sort().join(",");
+            const ok = providers === "openai,stripe" && reports.every((r) => r.url === "/api/report" && r.auth === "Bearer dw_ci" && r.body.findings.length > 0);
+            for (const r of reports) console.log(`${r.body.provider}: ${r.body.findings.length} finding(s)`);
+            if (!ok) process.exit(1);
           '

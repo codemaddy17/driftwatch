@@ -148,6 +148,14 @@ describe("fixRepo", () => {
     expect(outcome.body).not.toContain("POST /v1/x");
   });
 
+  it("names the provider for SDKs other than Stripe", async () => {
+    const r = { ...result([removed]), provider: "openai", from: { tag: "6.49.0", version: "6.49.0" }, to: { tag: "7.82.1", version: "7.82.1" } };
+    const outcome = await fixRepo({ root, result: r, fixer, recheck: async () => ({ ...r, findings: [] }) });
+    expect(outcome.title).toBe("Prepare for OpenAI 7.82.1 (Driftwatch)");
+    expect(outcome.body).toContain("from OpenAI **6.49.0** to **7.82.1**");
+    expect(asked[0]).toMatchObject({ provider: "OpenAI", fromVersion: "6.49.0", toVersion: "7.82.1" });
+  });
+
   it("says when no tests ran", async () => {
     const outcome = await fixRepo({ root, result: result([removed]), fixer, recheck: async () => result([]) });
     expect(outcome.status).toBe("fixed");

@@ -23,9 +23,9 @@ const mono = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Driftwatch: see which lines a Stripe update will break",
+  title: "Driftwatch: see which lines a Stripe, OpenAI or Twilio update will break",
   description:
-    "An open-source command that compares Stripe's API changes with your TypeScript or JavaScript code and lists the lines they break.",
+    "An open-source command that compares Stripe, OpenAI and Twilio changes with your TypeScript or JavaScript code and lists the lines they break.",
 };
 
 export const viewport: Viewport = {

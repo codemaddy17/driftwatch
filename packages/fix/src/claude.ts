@@ -24,9 +24,9 @@ const Answer = z.object({
   edits: z.array(z.object({ find: z.string(), replace: z.string() })),
 });
 
-const SYSTEM = `You update TypeScript and JavaScript code for changes in Stripe's API.
+const SYSTEM = `You update TypeScript and JavaScript code for breaking changes in a provider's API or SDK (Stripe, OpenAI or Twilio).
 
-You get one file and the lines in it that a Stripe API change breaks. Propose the smallest edits that make those lines correct for the new Stripe version while still working with the version the code uses now, so the change can be merged before the Stripe SDK is upgraded.
+You get one file and the lines in it that the change breaks. Propose the smallest edits that make those lines correct for the new version while still working with the version the code uses now, so the change can be merged before the upgrade.
 
 Rules:
 - Only change what the listed findings need. Don't reformat, rename, or tidy anything else.
@@ -38,8 +38,9 @@ function prompt(r: FileFixRequest): string {
   const lines = r.findings
     .map((f) => `- line ${f.line}, column ${f.column}: ${f.location}: ${f.detail} (${f.kind}, SDK name ${f.symbol})`)
     .join("\n");
-  return `Stripe API version now: ${r.fromVersion}
-Stripe API version to support: ${r.toVersion}
+  return `Provider: ${r.provider}
+Version now: ${r.fromVersion}
+Version to support: ${r.toVersion}
 
 File: ${r.file}
 Findings:

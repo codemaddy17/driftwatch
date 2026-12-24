@@ -8,7 +8,7 @@
 <h1 align="center">Driftwatch</h1>
 
 <p align="center">
-  Finds the lines in your code that a Stripe update will break, before you upgrade.
+  Finds the lines in your code that a Stripe, OpenAI or Twilio update will break, before you upgrade.
 </p>
 
 <p align="center">
@@ -74,12 +74,14 @@ node packages/core/src/cli.ts check /path/to/your/app
 ```
 
 There is no account and no API key. Your code is read on your machine and never run or uploaded. The
-only thing Driftwatch downloads is Stripe's public API description.
+only things Driftwatch downloads are Stripe's public API description and, for OpenAI and Twilio, the
+newer SDK version from npm.
 
 | Option | What it does |
 | --- | --- |
-| `--from v2442` | Stripe version to compare from. Default: the one your installed SDK was built for |
-| `--to v2608` | Stripe version to compare to. Default: the latest |
+| `--provider openai` | Which SDK to check: `stripe`, `openai` or `twilio`. Default: the only one your app uses |
+| `--from v2442` | Version to compare from. Default: what's installed. For Stripe, an API release tag |
+| `--to v2608` | Version to compare to. Default: the latest |
 | `--json` | Full result as JSON |
 
 Versions are release tags of [stripe/openapi](https://github.com/stripe/openapi/tags). The exit code is
@@ -95,7 +97,7 @@ node apps/worker/src/cli.ts add /path/to/your/app
 node apps/worker/src/cli.ts run --every 60
 ```
 
-Each hour it asks whether Stripe has released a new version. If so, it re-checks your apps and prints
+Each hour it asks whether Stripe has released a new version (this local watcher covers Stripe only). If so, it re-checks your apps and prints
 only the breakage it hasn't told you about before. It keeps running until you stop it. Without
 `--every`, `run` checks once and exits with `1` for new breakage, so a scheduled job can use it.
 `list` shows what you're watching and `remove` drops one. History is stored in `~/.driftwatch`.
@@ -130,8 +132,9 @@ workflow file. Add the token to the repo as the `DRIFTWATCH_TOKEN` secret and co
 
 The workflow runs the check in your own GitHub Actions job every day and on each push, then sends the
 result to the site. Your account page shows the lines that break, and you get an email when a report has
-breakage you haven't been told about. Your code stays in your CI: the site receives the Stripe versions,
-counts, and for each affected line its path, line number and the Stripe change.
+breakage you haven't been told about. Your code stays in your CI: the site receives the versions compared,
+counts, and for each affected line its path, line number and the change. The action checks every SDK the
+app uses, Stripe, OpenAI and Twilio, and sends one report for each.
 
 To get alerts in Slack too, add an
 [incoming webhook](https://api.slack.com/messaging/webhooks) for a channel and paste its URL under
@@ -140,13 +143,13 @@ To get alerts in Slack too, add an
 ### Pull requests with a fix
 
 Turn on `fix` and the action also proposes the fix. For each affected file, Claude writes small edits
-meant to work on both your current and the new Stripe version, so the pull request can merge before you
+meant to work on both your current and the new version, so the pull request can merge before you
 upgrade. Before anything is pushed, the edits are verified: a fresh check must find no new breakage, and
 your `test-command` must pass. If either fails, the files are put back and no pull request opens. Lines
 Claude can't fix safely are listed for you instead.
 
 The pull request goes to a new branch, `driftwatch/stripe-<version>`, never to your default branch, and
-there is one per Stripe version. You need an `ANTHROPIC_API_KEY` secret, the workflow permissions
+there is one per SDK and version (`driftwatch/openai-7.82.1`). You need an `ANTHROPIC_API_KEY` secret, the workflow permissions
 `contents: write` and `pull-requests: write`, and "Allow GitHub Actions to create pull requests" turned on
 under Settings → Actions → General. The affected files are sent to Anthropic under your key; they never
 reach Driftwatch.
@@ -158,7 +161,8 @@ The action takes these inputs:
 | `token` | required | The repo's report token |
 | `path` | `.` | Folder of the app, with its dependencies installed |
 | `url` | the Driftwatch site | Where to send the report |
-| `fail-on-breakage` | `false` | Fail the job when a Stripe change reaches your code |
+| `providers` | every one used | Which SDKs to check, such as `stripe openai` |
+| `fail-on-breakage` | `false` | Fail the job when a change reaches your code |
 | `fix` | `false` | Open a pull request that fixes the affected lines |
 | `anthropic-api-key` | empty | Your Anthropic API key, needed for `fix` |
 | `test-command` | empty | Must pass after the fix before a pull request opens, such as `npm test` |
@@ -168,8 +172,8 @@ The action takes these inputs:
 
 ```mermaid
 flowchart LR
-    A[Your code] -->|scan| B[Every Stripe field, param<br>and method you use]
-    C[Two versions of<br>Stripe's API] -->|compare| D[Everything that broke]
+    A[Your code] -->|scan| B[Every SDK field, param<br>and method you use]
+    C[Two versions of<br>the API or SDK] -->|compare| D[Everything that broke]
     B --> E{On both lists?}
     D --> E
     E -->|yes| F[File, line and reason]
@@ -178,7 +182,9 @@ flowchart LR
 
 1. **Scan.** The TypeScript compiler works out what each value in your code is. That is how Driftwatch
    knows `customer.email` is Stripe's field and not one of yours. Plain JavaScript works too.
-2. **Compare.** Stripe publishes a machine-readable description of its API with every release.
+2. **Compare.** For Stripe, which publishes a machine-readable description of its API with every
+   release, Driftwatch compares two of those. For OpenAI and Twilio, which you upgrade through their
+   SDKs, it compares the type declarations of the SDK you have with a newer one.
    Driftwatch compares two of them and keeps what can break existing code: things removed, retyped, newly
    required, or no longer guaranteed.
 3. **Match.** Both lists use the same names, so a change is reported only when your code uses that exact
@@ -205,7 +211,9 @@ match. Details are in the [providers README](packages/providers/README.md).
 
 ## What it can't see yet
 
-- **Other APIs.** Only Stripe's Node SDK, in TypeScript or JavaScript.
+- **Other APIs.** Only the Node SDKs of Stripe, OpenAI and Twilio, in TypeScript or JavaScript.
+- **OpenAI and Twilio behavior.** Their changes are found by comparing SDK types, so an API change that
+  keeps the same types isn't seen.
 - **Untyped values.** If a webhook body comes from a bare `JSON.parse`, its type is `any` and reads from it
   aren't tracked.
 - **Packages that aren't installed.** Code behind a missing import is invisible. Driftwatch warns you when
@@ -222,14 +230,14 @@ match. Details are in the [providers README](packages/providers/README.md).
 - [x] Watch repos from the website, with a GitHub Action and email alerts
 - [x] Slack alerts
 - [x] Pull requests with a tested fix, never pushed to your default branch
-- [ ] OpenAI and Twilio
+- [x] OpenAI and Twilio
 
 ## Working on Driftwatch
 
 | Folder | What's inside |
 | --- | --- |
-| [`packages/scanner`](packages/scanner) | Finds Stripe usage in a codebase |
-| [`packages/providers`](packages/providers) | Finds breaking changes between two Stripe versions |
+| [`packages/scanner`](packages/scanner) | Finds Stripe, OpenAI and Twilio usage in a codebase |
+| [`packages/providers`](packages/providers) | Finds breaking changes between two versions of an API or SDK |
 | [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
 | [`packages/db`](packages/db) | The database: accounts, watched repos, check history |
 | [`packages/auth`](packages/auth) | Sign up, log in and sessions |
@@ -246,9 +254,9 @@ pnpm --filter @driftwatch/web dev   # landing page on localhost:3000
 ```
 
 Found a line Driftwatch missed, or one it flagged by mistake?
-[Open an issue](https://github.com/codemaddy17/driftwatch/issues/new) with the code and both Stripe
+[Open an issue](https://github.com/codemaddy17/driftwatch/issues/new) with the code and both
 versions. Those reports are the most useful thing you can send.
 
 ## License
 
-[MIT](LICENSE). Driftwatch is not affiliated with Stripe.
+[MIT](LICENSE). Driftwatch is not affiliated with Stripe, OpenAI or Twilio.
