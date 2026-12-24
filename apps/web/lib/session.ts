@@ -2,14 +2,20 @@ import os from "node:os";
 import path from "node:path";
 import { createAuth, createMailer, type Auth, type User } from "@driftwatch/auth";
 import { openStore } from "@driftwatch/db";
+import { createWatches, type Watches } from "@driftwatch/watch";
 import { cookies, headers } from "next/headers";
 
 const COOKIE = "dw_session";
 
 /* Server-only. One database connection per process, kept across dev-server reloads. */
-const shared = globalThis as typeof globalThis & { driftwatchAuth?: Promise<Auth> };
+interface Services {
+  auth: Auth;
+  watches: Watches;
+}
 
-async function start(): Promise<Auth> {
+const shared = globalThis as typeof globalThis & { driftwatch?: Promise<Services> };
+
+async function start(): Promise<Services> {
   const { DATABASE_URL, DRIFTWATCH_HOME, NODE_ENV, VERCEL } = process.env;
   const appUrl = process.env.APP_URL || (NODE_ENV === "production" ? "" : "http://localhost:3000");
   if (!appUrl) throw new Error("Set APP_URL to the public address of this site; emailed links use it.");
@@ -20,16 +26,19 @@ async function start(): Promise<Auth> {
   const store = await openStore(
     DATABASE_URL || path.join(DRIFTWATCH_HOME || path.join(os.homedir(), ".driftwatch"), "web"),
   );
-  return createAuth(store, { appUrl, send });
+  return { auth: createAuth(store, { appUrl, send }), watches: createWatches(store, { appUrl, send }) };
 }
 
-export function auth(): Promise<Auth> {
-  shared.driftwatchAuth ??= start().catch((err: unknown) => {
-    shared.driftwatchAuth = undefined; // try again on the next request
+function services(): Promise<Services> {
+  shared.driftwatch ??= start().catch((err: unknown) => {
+    shared.driftwatch = undefined; // try again on the next request
     throw err;
   });
-  return shared.driftwatchAuth;
+  return shared.driftwatch;
 }
+
+export const auth = async (): Promise<Auth> => (await services()).auth;
+export const watches = async (): Promise<Watches> => (await services()).watches;
 
 /**
  * The visitor's address, for rate limits only. The last entry of x-forwarded-for is the one the

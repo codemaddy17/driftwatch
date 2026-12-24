@@ -1,5 +1,5 @@
 import type { CheckResult } from "@driftwatch/core";
-import type { OkRun, Store, StoredFinding } from "@driftwatch/db";
+import { unseen, type OkRun, type Store, type StoredFinding } from "@driftwatch/db";
 
 export interface RunOptions {
   store: Store;
@@ -67,11 +67,4 @@ function toRun(r: CheckResult): OkRun {
       })),
     ),
   };
-}
-
-/** Lines move as code is edited, so a finding is the same one if its change and file match. */
-function unseen(now: StoredFinding[], before: StoredFinding[]): StoredFinding[] {
-  const key = (f: StoredFinding) => `${f.kind}\0${f.symbol}\0${f.file}`;
-  const had = new Set(before.map(key));
-  return now.filter((f) => !had.has(key(f)));
 }

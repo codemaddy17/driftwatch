@@ -41,6 +41,23 @@ describe("store on a Postgres server", () => {
     await second.close();
   });
 
+  it("round-trips a watch's report, with its findings and dates", async () => {
+    const store = await openStore(url);
+    const { id: userId } = await store.setPassword("eve@example.com", "hash");
+    const w = await store.addWatch(userId, "acme/shop", "pg-hash");
+    const findings = [{ kind: "field_removed", symbol: "A.b", detail: "gone", file: "a.ts", line: 1, column: 1 }];
+    await store.saveReport(w.id, { fromTag: "v1", toTag: "v2", upstreamChanges: 1, sites: 1, unresolved: 0, findings });
+
+    const [listed] = await store.listWatches(userId);
+    expect(listed!.createdAt).toBeInstanceOf(Date);
+    expect(listed!.last!.findings).toEqual(findings);
+    expect(listed!.last!.createdAt).toBeInstanceOf(Date);
+    expect(Number.isNaN(listed!.last!.createdAt.getTime())).toBe(false);
+    expect((await store.lastReport(w.id))!.findings).toEqual(findings);
+    expect(await store.watchForToken("pg-hash")).toMatchObject({ email: "eve@example.com" });
+    await store.close();
+  });
+
   it("rolls a half-saved run back", async () => {
     const store = await openStore(url);
     const repo = await store.addRepo("/code/rollback");

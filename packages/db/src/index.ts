@@ -1,6 +1,8 @@
 import { openDriver } from "./driver.ts";
 import { SCHEMA } from "./schema.ts";
 
+export { unseen } from "./unseen.ts";
+
 export interface Repo {
   id: number;
   path: string;
@@ -34,6 +36,27 @@ export interface User {
   email: string;
 }
 
+/** A repo watched from the website. Its token's hash is never returned. */
+export interface Watch {
+  id: number;
+  userId: number;
+  name: string;
+  createdAt: Date;
+}
+
+/** What one `driftwatch check` run sent for a watch. */
+export interface Report {
+  fromTag: string;
+  toTag: string;
+  upstreamChanges: number;
+  sites: number;
+  unresolved: number;
+  findings: StoredFinding[];
+  createdAt: Date;
+}
+
+export type NewReport = Omit<Report, "createdAt">;
+
 export interface Store {
   /** Creates the account, or gives an existing one a new password. */
   setPassword(email: string, passwordHash: string): Promise<User>;
@@ -63,8 +86,21 @@ export interface Store {
   saveRun(repoId: number, run: NewRun): Promise<void>;
   /** The most recent run that succeeded. */
   lastOkRun(repoId: number): Promise<OkRun | undefined>;
+  addWatch(userId: number, name: string, tokenHash: string): Promise<Watch>;
+  countWatches(userId: number): Promise<number>;
+  /** The user's watches, oldest first, each with its latest report. */
+  listWatches(userId: number): Promise<(Watch & { last?: Report })[]>;
+  watchForToken(tokenHash: string): Promise<(Watch & { email: string }) | undefined>;
+  /** Deletes the watch and its reports. False if it isn't this user's. */
+  removeWatch(userId: number, id: number): Promise<boolean>;
+  saveReport(watchId: number, report: NewReport): Promise<void>;
+  lastReport(watchId: number): Promise<Report | undefined>;
   close(): Promise<void>;
 }
+
+const WATCH_COLUMNS = `id, user_id AS "userId", name, created_at AS "createdAt"`;
+const REPORT_COLUMNS = `from_tag AS "fromTag", to_tag AS "toTag", upstream_changes AS "upstreamChanges",
+  sites, unresolved, findings, created_at AS "createdAt"`;
 
 /**
  * Opens a database, creating its tables if needed. `target` is a `postgres://` address, or a
@@ -235,6 +271,66 @@ export async function openStore(target?: string): Promise<Store> {
         [id],
       );
       return { status: "ok", ...run, findings: findings.rows };
+    },
+
+    async addWatch(userId, name, tokenHash) {
+      const { rows } = await db.query<Watch>(
+        `INSERT INTO watches (user_id, name, token_hash) VALUES ($1, $2, $3)
+         RETURNING ${WATCH_COLUMNS}`,
+        [userId, name, tokenHash],
+      );
+      return rows[0]!;
+    },
+
+    async countWatches(userId) {
+      const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM watches WHERE user_id = $1", [
+        userId,
+      ]);
+      return rows[0]!.n;
+    },
+
+    async listWatches(userId) {
+      const { rows } = await db.query<Watch & { last: Report | null }>(
+        `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt",
+                (SELECT row_to_json(r) FROM (
+                   SELECT ${REPORT_COLUMNS} FROM reports WHERE watch_id = w.id ORDER BY id DESC LIMIT 1
+                 ) r) AS last
+         FROM watches w WHERE w.user_id = $1 ORDER BY w.id`,
+        [userId],
+      );
+      return rows.map(({ last, ...watch }) =>
+        last ? { ...watch, last: { ...last, createdAt: new Date(last.createdAt) } } : watch,
+      );
+    },
+
+    async watchForToken(tokenHash) {
+      const { rows } = await db.query<Watch & { email: string }>(
+        `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt", u.email
+         FROM watches w JOIN users u ON u.id = w.user_id WHERE w.token_hash = $1`,
+        [tokenHash],
+      );
+      return rows[0];
+    },
+
+    async removeWatch(userId, id) {
+      const { rows } = await db.query("DELETE FROM watches WHERE id = $1 AND user_id = $2 RETURNING id", [id, userId]);
+      return rows.length > 0;
+    },
+
+    async saveReport(watchId, r) {
+      await db.query(
+        `INSERT INTO reports (watch_id, from_tag, to_tag, upstream_changes, sites, unresolved, findings)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [watchId, r.fromTag, r.toTag, r.upstreamChanges, r.sites, r.unresolved, JSON.stringify(r.findings)],
+      );
+    },
+
+    async lastReport(watchId) {
+      const { rows } = await db.query<Report>(
+        `SELECT ${REPORT_COLUMNS} FROM reports WHERE watch_id = $1 ORDER BY id DESC LIMIT 1`,
+        [watchId],
+      );
+      return rows[0];
     },
 
     close: () => db.close(),
