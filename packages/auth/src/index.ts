@@ -15,6 +15,8 @@ export interface Auth {
    * The answer is the same either way, so it doesn't reveal who has an account.
    */
   requestLink(email: string, ip: string): Promise<Result>;
+  /** Whether an emailed link still works. Doesn't use it up, so a page can check before asking for a password. */
+  linkWorks(linkToken: string): Promise<boolean>;
   /** Uses an emailed link. This is what proves the address is the person's own. */
   setPassword(linkToken: string, password: string): Promise<AuthResult>;
   logIn(email: string, password: string, ip: string): Promise<AuthResult>;
@@ -113,6 +115,10 @@ export function createAuth(store: Store, { appUrl, send, now = () => new Date() 
         throw err;
       }
       return { ok: true };
+    },
+
+    async linkWorks(linkToken) {
+      return linkToken.length > 0 && (await store.emailForToken(digest(linkToken), now())) !== undefined;
     },
 
     async setPassword(linkToken, password) {

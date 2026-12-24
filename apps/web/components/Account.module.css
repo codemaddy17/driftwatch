@@ -88,6 +88,20 @@
     transform 140ms var(--ease-out);
 }
 
+/* A link that does a button's job, styled like the panel's buttons. */
+.panel .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.75rem;
+  background: var(--tomato);
+  color: var(--maroon);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .panel button:active {
   transform: scale(0.97);
 }
@@ -192,5 +206,13 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
     align-items: center;
     column-gap: 4rem;
+  }
+
+  /* When the panels run longer than the screen (an account with repos), the heading stays at the
+     top and in view instead of floating halfway down the page. */
+  .title {
+    align-self: start;
+    position: sticky;
+    top: clamp(2rem, 8svh, 5rem);
   }
 }

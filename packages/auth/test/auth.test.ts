@@ -58,6 +58,16 @@ describe("accounts", () => {
     expect(r.ok ? "" : r.error).toMatch(/can't send email to that address yet/);
   });
 
+  it("tells whether a link still works, without using it up", async () => {
+    await auth.requestLink("ada@example.com", IP);
+    const token = emailed();
+    expect(await auth.linkWorks(token)).toBe(true);
+    expect(await auth.linkWorks(token)).toBe(true);
+    expect(await auth.linkWorks("not-a-token")).toBe(false);
+    time += 61 * MINUTE;
+    expect(await auth.linkWorks(token)).toBe(false);
+  });
+
   it("creates the account only once the emailed link is used", async () => {
     expect(await auth.requestLink("Ada@Example.com ", IP)).toEqual({ ok: true });
     expect(sent.at(-1)).toMatchObject({ to: "ada@example.com" });
