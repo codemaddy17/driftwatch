@@ -11,6 +11,11 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # For pull requests that fix what breaks, uncomment these four lines and the three under "with".
+    # permissions:
+    #   contents: write
+    #   pull-requests: write
+    #   # Also allow Actions to create pull requests: Settings → Actions → General.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,5 +26,8 @@ jobs:
       - uses: codemaddy17/driftwatch@main
         with:
           token: \${{ secrets.DRIFTWATCH_TOKEN }}
+          # fix: true
+          # anthropic-api-key: \${{ secrets.ANTHROPIC_API_KEY }}
+          # test-command: npm test
 `;
 }

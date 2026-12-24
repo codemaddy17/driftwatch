@@ -32,6 +32,11 @@ export default function PrivacyPage() {
           line number and the Stripe change that reaches it. Stopping watching or deleting your account removes them.
         </p>
         <p>
+          <strong>Fix pull requests:</strong> if you turn on <code>fix</code> in the GitHub Action, the files with
+          affected lines go from your GitHub Actions job to Anthropic, under your own Anthropic API key, so Claude can
+          write the fix. They never pass through us.
+        </p>
+        <p>
           <strong>Slack:</strong> if you connect Slack, we keep the webhook URL you paste and send your alerts to it,
           so Slack receives the repo name and the affected lines. Disconnecting or deleting your account removes the URL.
         </p>
