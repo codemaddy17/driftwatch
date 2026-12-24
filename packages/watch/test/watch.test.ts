@@ -12,13 +12,21 @@ describe("watches", () => {
   let time: number;
   let sent: Email[];
   let failSend: boolean;
+  let slack: { url: string; text: string }[];
+  let slackStatus: number;
   let ada: number;
   beforeEach(async () => {
     store = await openStore();
     time = Date.parse("2026-12-24T00:00:00Z");
     sent = [];
     failSend = false;
+    slack = [];
+    slackStatus = 200;
     watches = createWatches(store, {
+      postSlack: async (url, text) => {
+        slack.push({ url, text });
+        if (slackStatus !== 200) throw new Error(`Slack answered ${slackStatus}`);
+      },
       appUrl: "https://driftwatch.test",
       send: async (email) => {
         if (failSend) throw new Error("mail down");
@@ -117,10 +125,81 @@ describe("watches", () => {
     expect(await watches.ingest(token, checkJson())).toMatchObject({ ok: false, status: 401 });
   });
 
+  it("ignores a remove with an id that isn't a whole number", async () => {
+    await add();
+    for (const id of [Number.NaN, 1.5, Infinity]) expect(await watches.remove(ada, id)).toBe(false);
+    expect(await watches.list(ada)).toHaveLength(1);
+  });
+
   it("lists the user's watches with their last report", async () => {
     const { token } = await add();
     await watches.ingest(token, checkJson());
     const [w] = await watches.list(ada);
     expect(w).toMatchObject({ name: "acme/shop", last: { toTag: "v2608" } });
+  });
+
+  describe("Slack", () => {
+    const HOOK = "https://hooks.slack.com/services/T000/B000/abcdEFGH1234";
+
+    it("only accepts Slack incoming-webhook URLs", async () => {
+      for (const url of [
+        "http://hooks.slack.com/services/T/B/x",
+        "https://hooks.slack.com.evil.test/services/T/B/x",
+        "https://evil.test/?u=https://hooks.slack.com/services/T/B/x",
+        "https://hooks.slack.com/other/T/B/x",
+        `${HOOK}${"x".repeat(300)}`,
+      ]) {
+        expect(await watches.connectSlack(ada, url)).toMatchObject({ ok: false });
+      }
+      expect(slack).toEqual([]);
+      expect(await store.slackWebhook(ada)).toBeUndefined();
+    });
+
+    it("saves the URL only after a test message gets through", async () => {
+      slackStatus = 404;
+      expect(await watches.connectSlack(ada, HOOK)).toMatchObject({ ok: false });
+      expect(await store.slackWebhook(ada)).toBeUndefined();
+
+      slackStatus = 200;
+      expect(await watches.connectSlack(ada, ` ${HOOK} `)).toEqual({ ok: true });
+      expect(slack.at(-1)).toMatchObject({ url: HOOK });
+      expect(await watches.slack(ada)).toEqual({ connected: true, ending: "1234" });
+    });
+
+    it("disconnects", async () => {
+      await watches.connectSlack(ada, HOOK);
+      await watches.disconnectSlack(ada);
+      expect(await watches.slack(ada)).toEqual({ connected: false });
+    });
+
+    it("sends new breakage to Slack as well as email", async () => {
+      await watches.connectSlack(ada, HOOK);
+      slack = [];
+      const { token } = await add();
+      await watches.ingest(token, checkJson([finding([{ file: "a.ts", line: 7, column: 1 }])]));
+      expect(sent).toHaveLength(1);
+      expect(slack).toHaveLength(1);
+      expect(slack[0]!.url).toBe(HOOK);
+      expect(slack[0]!.text).toContain("acme/shop");
+      expect(slack[0]!.text).toContain("a.ts:7");
+      expect(slack[0]!.text).toContain("https://driftwatch.test/account");
+    });
+
+    it("still emails when Slack fails, and still posts to Slack when email fails", async () => {
+      await watches.connectSlack(ada, HOOK);
+      const { token } = await add();
+      slackStatus = 500;
+      await watches.ingest(token, checkJson([finding([{ file: "a.ts", line: 1, column: 1 }])]));
+      expect(sent).toHaveLength(1);
+
+      slackStatus = 200;
+      failSend = true;
+      slack = [];
+      expect(await watches.ingest(token, checkJson([finding([{ file: "b.ts", line: 1, column: 1 }])]))).toMatchObject({
+        ok: true,
+        newFindings: 1,
+      });
+      expect(slack).toHaveLength(1);
+    });
   });
 });

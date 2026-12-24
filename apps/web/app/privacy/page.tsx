@@ -32,6 +32,10 @@ export default function PrivacyPage() {
           line number and the Stripe change that reaches it. Stopping watching or deleting your account removes them.
         </p>
         <p>
+          <strong>Slack:</strong> if you connect Slack, we keep the webhook URL you paste and send your alerts to it,
+          so Slack receives the repo name and the affected lines. Disconnecting or deleting your account removes the URL.
+        </p>
+        <p>
           <strong>Deleting:</strong> the button on your account page removes your account. We don&rsquo;t sell your
           data.
         </p>

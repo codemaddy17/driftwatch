@@ -69,6 +69,23 @@ describe("watches", () => {
     expect(await store.watchForToken("hash-a")).toBeUndefined();
   });
 
+  it("keeps a Slack webhook per user and hands it out with the watch", async () => {
+    const w = await store.addWatch(ada, "acme/shop", "hash-a");
+    expect(await store.slackWebhook(ada)).toBeUndefined();
+    expect(await store.watchForToken("hash-a")).toMatchObject({ slackWebhook: undefined });
+
+    await store.setSlackWebhook(ada, "https://hooks.slack.com/services/T/B/x");
+    expect(await store.slackWebhook(ada)).toBe("https://hooks.slack.com/services/T/B/x");
+    expect(await store.slackWebhook(bob)).toBeUndefined();
+    expect(await store.watchForToken("hash-a")).toMatchObject({
+      id: w.id,
+      slackWebhook: "https://hooks.slack.com/services/T/B/x",
+    });
+
+    await store.setSlackWebhook(ada, undefined);
+    expect(await store.slackWebhook(ada)).toBeUndefined();
+  });
+
   it("lastReport returns the newest of several", async () => {
     const w = await store.addWatch(ada, "acme/shop", "hash-a");
     await store.saveReport(w.id, report({ toTag: "v2" }));

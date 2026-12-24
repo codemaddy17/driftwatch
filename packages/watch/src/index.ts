@@ -1,8 +1,13 @@
 import { digest, newToken, type Send } from "@driftwatch/auth";
-import { unseen, type Report, type StoredFinding, type Store, type Watch } from "@driftwatch/db";
+import { unseen, type NewReport, type Report, type StoredFinding, type Store, type Watch } from "@driftwatch/db";
 import { parseReport } from "./parse.ts";
 
 export { parseReport } from "./parse.ts";
+
+export type Result = { ok: true } | { ok: false; error: string };
+export type SlackStatus = { connected: true; ending: string } | { connected: false };
+/** Posts a message to a Slack incoming webhook; throws unless Slack accepts it. */
+export type PostSlack = (url: string, text: string) => Promise<void>;
 
 export type AddResult = { ok: true; watch: Watch; token: string } | { ok: false; error: string };
 export type IngestResult =
@@ -16,11 +21,17 @@ export interface Watches {
   remove(userId: number, id: number): Promise<boolean>;
   /** Saves a report sent with a watch's token, and emails its owner about breakage they haven't seen. */
   ingest(token: string, body: unknown): Promise<IngestResult>;
+  /** Saves a Slack incoming-webhook URL once a test message gets through. */
+  connectSlack(userId: number, url: string): Promise<Result>;
+  disconnectSlack(userId: number): Promise<void>;
+  /** Whether Slack is connected; the URL itself is never handed back. */
+  slack(userId: number): Promise<SlackStatus>;
 }
 
 export interface WatchOptions {
   appUrl: string;
   send: Send;
+  postSlack?: PostSlack;
   now?: () => Date;
 }
 
@@ -30,19 +41,43 @@ const HOUR = 3_600_000;
 /** Lines listed in one email; the account page has the rest. */
 const EMAIL_LINES = 20;
 
+const SLACK_HOOK = /^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9_/-]+$/;
+const MAX_HOOK = 300;
+
+export const postToSlack: PostSlack = async (url, text) => {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text }),
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Slack answered ${res.status}.`);
+};
+
 const validName = (name: string) => name.length >= 1 && name.length <= 100 && /^[A-Za-z0-9._/-]+$/.test(name);
 
-export function createWatches(store: Store, { appUrl, send, now = () => new Date() }: WatchOptions): Watches {
-  async function alert(watch: Watch & { email: string }, found: StoredFinding[], report: Report | undefined) {
+export function createWatches(
+  store: Store,
+  { appUrl, send, postSlack = postToSlack, now = () => new Date() }: WatchOptions,
+): Watches {
+  async function alert(
+    watch: Watch & { email: string; slackWebhook?: string },
+    found: StoredFinding[],
+    report: NewReport,
+  ) {
     const n = found.length;
     const lines = found.slice(0, EMAIL_LINES).map((f) => `  ${f.file}:${f.line}  ${f.detail}`);
     if (n > EMAIL_LINES) lines.push(`  ...and ${n - EMAIL_LINES} more`);
-    const versions = report ? `Stripe ${report.fromTag} -> ${report.toTag}\n\n` : "";
-    await send({
-      to: watch.email,
-      subject: `Driftwatch: ${n} new line${n === 1 ? "" : "s"} break${n === 1 ? "s" : ""} in ${watch.name}`,
-      text: `${versions}${lines.join("\n")}\n\nSee everything: ${appUrl}/account\n`,
-    });
+    const summary = `${n} new line${n === 1 ? "" : "s"} break${n === 1 ? "s" : ""} in ${watch.name}`;
+    const body = `Stripe ${report.fromTag} -> ${report.toTag}\n\n${lines.join("\n")}\n\nSee everything: ${appUrl}/account\n`;
+
+    // Each channel on its own: one failing must not stop the other.
+    const deliveries: Promise<void>[] = [send({ to: watch.email, subject: `Driftwatch: ${summary}`, text: body })];
+    if (watch.slackWebhook) deliveries.push(postSlack(watch.slackWebhook, `*Driftwatch:* ${summary}\n\`\`\`${body}\`\`\``));
+    for (const r of await Promise.allSettled(deliveries)) {
+      if (r.status === "rejected") console.error(`driftwatch: alert for watch ${watch.id} failed:`, r.reason);
+    }
   }
 
   return {
@@ -61,7 +96,10 @@ export function createWatches(store: Store, { appUrl, send, now = () => new Date
 
     list: (userId) => store.listWatches(userId),
 
-    remove: (userId, id) => store.removeWatch(userId, id),
+    async remove(userId, id) {
+      // The id comes from a form field, so it can be anything.
+      return Number.isSafeInteger(id) ? store.removeWatch(userId, id) : false;
+    },
 
     async ingest(token, body) {
       const watch = await store.watchForToken(digest(token));
@@ -77,14 +115,29 @@ export function createWatches(store: Store, { appUrl, send, now = () => new Date
       const before = await store.lastReport(watch.id);
       await store.saveReport(watch.id, report);
       const found = unseen(report.findings, before?.findings ?? []);
-      if (found.length > 0) {
-        try {
-          await alert(watch, found, { ...report, createdAt: at });
-        } catch (err) {
-          console.error(`driftwatch: alert email for watch ${watch.id} failed:`, err);
-        }
-      }
+      if (found.length > 0) await alert(watch, found, report);
       return { ok: true, newFindings: found.length, total: report.findings.length };
+    },
+
+    async connectSlack(userId, rawUrl) {
+      const url = rawUrl.trim();
+      if (url.length > MAX_HOOK || !SLACK_HOOK.test(url)) {
+        return { ok: false, error: "Paste a Slack incoming webhook URL: https://hooks.slack.com/services/…" };
+      }
+      try {
+        await postSlack(url, "Driftwatch is connected. New Stripe breakage in your watched repos will show up here.");
+      } catch {
+        return { ok: false, error: "Slack didn't accept a test message at that URL. Check it and try again." };
+      }
+      await store.setSlackWebhook(userId, url);
+      return { ok: true };
+    },
+
+    disconnectSlack: (userId) => store.setSlackWebhook(userId, undefined),
+
+    async slack(userId) {
+      const url = await store.slackWebhook(userId);
+      return url ? { connected: true, ending: url.slice(-4) } : { connected: false };
     },
   };
 }

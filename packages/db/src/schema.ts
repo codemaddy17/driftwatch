@@ -33,6 +33,7 @@ export const SCHEMA = `
     password_hash text NOT NULL,
     created_at    timestamptz NOT NULL DEFAULT now()
   );
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS slack_webhook text;
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash text PRIMARY KEY,
     user_id    integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,

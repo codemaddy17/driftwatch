@@ -79,3 +79,19 @@ export async function removeWatch(form: FormData): Promise<void> {
   await (await watches()).remove(user.id, Number(field(form, "id")));
   revalidatePath("/account");
 }
+
+export async function connectSlack(_: FormState, form: FormData): Promise<FormState> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  const result = await (await watches()).connectSlack(user.id, field(form, "url"));
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/account");
+  return {};
+}
+
+export async function disconnectSlack(): Promise<void> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  await (await watches()).disconnectSlack(user.id);
+  revalidatePath("/account");
+}
