@@ -193,6 +193,9 @@ importers:
       '@driftwatch/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@driftwatch/watch':
+        specifier: workspace:*
+        version: link:../../packages/watch
       next:
         specifier: ^16.5.1
         version: 16.5.1(@babel/core@7.29.17(supports-color@7.2.0))(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -343,6 +346,25 @@ importers:
       stripe:
         specifier: 23.3.0
         version: 23.3.0(@types/node@26.6.11)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.4(@types/node@26.6.11))
+
+  packages/watch:
+    dependencies:
+      '@driftwatch/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@driftwatch/db':
+        specifier: workspace:*
+        version: link:../db
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.4(@types/node@26.6.11))

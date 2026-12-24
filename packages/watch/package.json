@@ -1,0 +1,11 @@
+{
+  "name": "@driftwatch/watch",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Repos watched from the website: report tokens, incoming check results and alert emails.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@driftwatch/auth": "workspace:*", "@driftwatch/db": "workspace:*" },
+  "devDependencies": { "@types/node": "^26.6.11", "typescript": "~5.9.3", "vitest": "^5.1.2" }
+}
