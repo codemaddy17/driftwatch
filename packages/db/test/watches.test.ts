@@ -88,6 +88,35 @@ describe("watches", () => {
     expect(await store.slackWebhook(ada)).toBeUndefined();
   });
 
+  it("replaces a watch's token, for its owner only", async () => {
+    const w = await store.addWatch(ada, "acme/shop", "old-hash");
+    expect(await store.setWatchToken(bob, w.id, "bob-hash")).toBe(false);
+    expect(await store.setWatchToken(ada, w.id, "new-hash")).toBe(true);
+    expect(await store.watchForToken("old-hash")).toBeUndefined();
+    expect(await store.watchForToken("new-hash")).toMatchObject({ id: w.id });
+  });
+
+  it("keeps email alerts on unless the user turns them off", async () => {
+    const w = await store.addWatch(ada, "acme/shop", "hash-a");
+    expect(await store.emailAlerts(ada)).toBe(true);
+    expect(await store.watchForToken("hash-a")).toMatchObject({ emailAlerts: true });
+    await store.setEmailAlerts(ada, false);
+    expect(await store.emailAlerts(ada)).toBe(false);
+    expect(await store.emailAlerts(bob)).toBe(true);
+    expect(await store.watchForToken("hash-a")).toMatchObject({ emailAlerts: false });
+  });
+
+  it("keeps a Slack webhook per watch, which the watch's token hands out", async () => {
+    const w = await store.addWatch(ada, "acme/shop", "hash-a");
+    expect(await store.setWatchSlackWebhook(bob, w.id, "https://hooks.slack.com/services/B")).toBe(false);
+    expect(await store.setWatchSlackWebhook(ada, w.id, "https://hooks.slack.com/services/R")).toBe(true);
+    expect(await store.watchForToken("hash-a")).toMatchObject({ watchSlackWebhook: "https://hooks.slack.com/services/R" });
+    expect((await store.listWatches(ada))[0]).toMatchObject({ slackWebhook: "https://hooks.slack.com/services/R" });
+    await store.setWatchSlackWebhook(ada, w.id, undefined);
+    expect(await store.watchForToken("hash-a")).toMatchObject({ watchSlackWebhook: undefined });
+    expect((await store.listWatches(ada))[0]!.slackWebhook).toBeUndefined();
+  });
+
   it("keeps the newest report per provider", async () => {
     const w = await store.addWatch(ada, "acme/shop", "hash-a");
     await store.saveReport(w.id, report({ provider: "stripe", toTag: "v2" }));

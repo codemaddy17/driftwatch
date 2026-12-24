@@ -90,10 +90,19 @@ export interface Store {
   lastOkRun(repoId: number): Promise<OkRun | undefined>;
   addWatch(userId: number, name: string, tokenHash: string): Promise<Watch>;
   countWatches(userId: number): Promise<number>;
-  /** The user's watches, oldest first, each with its latest report per provider (sorted by provider). */
-  listWatches(userId: number): Promise<(Watch & { reports: Report[] })[]>;
+  /** The user's watches, oldest first, each with its latest report per provider (sorted by provider) and its own Slack webhook. */
+  listWatches(userId: number): Promise<(Watch & { reports: Report[]; slackWebhook?: string })[]>;
   /** The watch, with where its owner wants alerts sent. */
-  watchForToken(tokenHash: string): Promise<(Watch & { email: string; slackWebhook?: string }) | undefined>;
+  watchForToken(tokenHash: string): Promise<
+    | (Watch & { email: string; emailAlerts: boolean; slackWebhook?: string; watchSlackWebhook?: string })
+    | undefined
+  >;
+  /** Gives the watch a new token. False if it isn't this user's. */
+  setWatchToken(userId: number, id: number, tokenHash: string): Promise<boolean>;
+  /** Saves a Slack webhook for this watch only, or clears it with undefined. False if it isn't this user's. */
+  setWatchSlackWebhook(userId: number, id: number, url: string | undefined): Promise<boolean>;
+  emailAlerts(userId: number): Promise<boolean>;
+  setEmailAlerts(userId: number, on: boolean): Promise<void>;
   slackWebhook(userId: number): Promise<string | undefined>;
   /** Saves the user's Slack incoming-webhook URL, or clears it with undefined. */
   setSlackWebhook(userId: number, url: string | undefined): Promise<void>;
@@ -296,8 +305,10 @@ export async function openStore(target?: string): Promise<Store> {
     },
 
     async listWatches(userId) {
-      const { rows } = await db.query<Watch & { reports: (Omit<Report, "createdAt"> & { createdAt: string })[] }>(
-        `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt",
+      const { rows } = await db.query<
+        Watch & { slackWebhook: string | null; reports: (Omit<Report, "createdAt"> & { createdAt: string })[] }
+      >(
+        `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt", w.slack_webhook AS "slackWebhook",
                 (SELECT coalesce(json_agg(row_to_json(r) ORDER BY r.provider), '[]'::json) FROM (
                    SELECT DISTINCT ON (provider) ${REPORT_COLUMNS}
                    FROM reports WHERE watch_id = w.id ORDER BY provider, id DESC
@@ -305,21 +316,53 @@ export async function openStore(target?: string): Promise<Store> {
          FROM watches w WHERE w.user_id = $1 ORDER BY w.id`,
         [userId],
       );
-      return rows.map(({ reports, ...watch }) => ({
+      return rows.map(({ reports, slackWebhook, ...watch }) => ({
         ...watch,
+        ...(slackWebhook ? { slackWebhook } : {}),
         reports: reports.map((r) => ({ ...r, createdAt: new Date(r.createdAt) })),
       }));
     },
 
     async watchForToken(tokenHash) {
-      const { rows } = await db.query<Watch & { email: string; slackWebhook: string | null }>(
+      const { rows } = await db.query<
+        Watch & { email: string; emailAlerts: boolean; slackWebhook: string | null; watchSlackWebhook: string | null }
+      >(
         `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt", u.email,
-                u.slack_webhook AS "slackWebhook"
+                u.email_alerts AS "emailAlerts", u.slack_webhook AS "slackWebhook",
+                w.slack_webhook AS "watchSlackWebhook"
          FROM watches w JOIN users u ON u.id = w.user_id WHERE w.token_hash = $1`,
         [tokenHash],
       );
       const row = rows[0];
-      return row ? { ...row, slackWebhook: row.slackWebhook ?? undefined } : undefined;
+      return row
+        ? { ...row, slackWebhook: row.slackWebhook ?? undefined, watchSlackWebhook: row.watchSlackWebhook ?? undefined }
+        : undefined;
+    },
+
+    async setWatchToken(userId, id, tokenHash) {
+      const { rows } = await db.query("UPDATE watches SET token_hash = $3 WHERE id = $1 AND user_id = $2 RETURNING id", [
+        id,
+        userId,
+        tokenHash,
+      ]);
+      return rows.length > 0;
+    },
+
+    async setWatchSlackWebhook(userId, id, url) {
+      const { rows } = await db.query(
+        "UPDATE watches SET slack_webhook = $3 WHERE id = $1 AND user_id = $2 RETURNING id",
+        [id, userId, url ?? null],
+      );
+      return rows.length > 0;
+    },
+
+    async emailAlerts(userId) {
+      const { rows } = await db.query<{ on: boolean }>('SELECT email_alerts AS "on" FROM users WHERE id = $1', [userId]);
+      return rows[0]?.on ?? true;
+    },
+
+    async setEmailAlerts(userId, on) {
+      await db.query("UPDATE users SET email_alerts = $2 WHERE id = $1", [userId, on]);
     },
 
     async slackWebhook(userId) {

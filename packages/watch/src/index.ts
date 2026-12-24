@@ -14,10 +14,20 @@ export type IngestResult =
   | { ok: true; newFindings: number; total: number }
   | { ok: false; status: 400 | 401 | 429; error: string };
 
+/** A watched repo as the account page sees it: never a token or a webhook URL. */
+export type ListedWatch = Watch & { reports: Report[]; slack?: { ending: string } };
+export type TokenResult = { ok: true; token: string } | { ok: false; error: string };
+export interface AlertSettings {
+  email: boolean;
+  slack: SlackStatus;
+}
+
 export interface Watches {
-  /** Starts watching a repo. The token is only ever returned here. */
+  /** Starts watching a repo. The token is only ever returned here and by rotateToken. */
   add(userId: number, name: string): Promise<AddResult>;
-  list(userId: number): Promise<(Watch & { reports: Report[] })[]>;
+  list(userId: number): Promise<ListedWatch[]>;
+  /** Replaces a repo's token; the old one stops working at once. */
+  rotateToken(userId: number, id: number): Promise<TokenResult>;
   remove(userId: number, id: number): Promise<boolean>;
   /** Saves a report sent with a watch's token, and emails its owner about breakage they haven't seen. */
   ingest(token: string, body: unknown): Promise<IngestResult>;
@@ -26,6 +36,11 @@ export interface Watches {
   disconnectSlack(userId: number): Promise<void>;
   /** Whether Slack is connected; the URL itself is never handed back. */
   slack(userId: number): Promise<SlackStatus>;
+  /** A Slack channel for one repo, used instead of the account's. Saved once a test message gets through. */
+  connectRepoSlack(userId: number, id: number, url: string): Promise<Result>;
+  disconnectRepoSlack(userId: number, id: number): Promise<void>;
+  setEmailAlerts(userId: number, on: boolean): Promise<void>;
+  settings(userId: number): Promise<AlertSettings>;
 }
 
 export interface WatchOptions {
@@ -61,8 +76,27 @@ export function createWatches(
   store: Store,
   { appUrl, send, postSlack = postToSlack, now = () => new Date() }: WatchOptions,
 ): Watches {
+  async function slackStatus(userId: number): Promise<SlackStatus> {
+    const url = await store.slackWebhook(userId);
+    return url ? { connected: true, ending: url.slice(-4) } : { connected: false };
+  }
+
+  /** Checks a Slack URL and sends it a test message; the cleaned URL, or why not. */
+  async function verifySlack(rawUrl: string, what: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+    const url = rawUrl.trim();
+    if (url.length > MAX_HOOK || !SLACK_HOOK.test(url)) {
+      return { ok: false, error: "Paste a Slack incoming webhook URL: https://hooks.slack.com/services/…" };
+    }
+    try {
+      await postSlack(url, `Driftwatch is connected. New breakage in ${what} (Stripe, OpenAI or Twilio) will show up here.`);
+    } catch {
+      return { ok: false, error: "Slack didn't accept a test message at that URL. Check it and try again." };
+    }
+    return { ok: true, url };
+  }
+
   async function alert(
-    watch: Watch & { email: string; slackWebhook?: string },
+    watch: Watch & { email: string; emailAlerts: boolean; slackWebhook?: string; watchSlackWebhook?: string },
     found: StoredFinding[],
     report: NewReport,
   ) {
@@ -74,8 +108,11 @@ export function createWatches(
     const body = `${name} ${report.fromTag} -> ${report.toTag}\n\n${lines.join("\n")}\n\nSee everything: ${appUrl}/account\n`;
 
     // Each channel on its own: one failing must not stop the other.
-    const deliveries: Promise<void>[] = [send({ to: watch.email, subject: `Driftwatch: ${summary}`, text: body })];
-    if (watch.slackWebhook) deliveries.push(postSlack(watch.slackWebhook, `*Driftwatch:* ${summary}\n\`\`\`${body}\`\`\``));
+    const deliveries: Promise<void>[] = [];
+    if (watch.emailAlerts) deliveries.push(send({ to: watch.email, subject: `Driftwatch: ${summary}`, text: body }));
+    // A repo's own channel replaces the account's for that repo.
+    const hook = watch.watchSlackWebhook ?? watch.slackWebhook;
+    if (hook) deliveries.push(postSlack(hook, `*Driftwatch:* ${summary}\n\`\`\`${body}\`\`\``));
     for (const r of await Promise.allSettled(deliveries)) {
       if (r.status === "rejected") console.error(`driftwatch: alert for watch ${watch.id} failed:`, r.reason);
     }
@@ -95,7 +132,17 @@ export function createWatches(
       return { ok: true, watch, token };
     },
 
-    list: (userId) => store.listWatches(userId),
+    async list(userId) {
+      return (await store.listWatches(userId)).map(({ slackWebhook, ...w }) =>
+        slackWebhook ? { ...w, slack: { ending: slackWebhook.slice(-4) } } : w,
+      );
+    },
+
+    async rotateToken(userId, id) {
+      if (!Number.isSafeInteger(id)) return { ok: false, error: "No such repo." };
+      const token = `dw_${newToken()}`;
+      return (await store.setWatchToken(userId, id, digest(token))) ? { ok: true, token } : { ok: false, error: "No such repo." };
+    },
 
     async remove(userId, id) {
       // The id comes from a form field, so it can be anything.
@@ -121,24 +168,35 @@ export function createWatches(
     },
 
     async connectSlack(userId, rawUrl) {
-      const url = rawUrl.trim();
-      if (url.length > MAX_HOOK || !SLACK_HOOK.test(url)) {
-        return { ok: false, error: "Paste a Slack incoming webhook URL: https://hooks.slack.com/services/…" };
-      }
-      try {
-        await postSlack(url, "Driftwatch is connected. New breakage in your watched repos (Stripe, OpenAI or Twilio) will show up here.");
-      } catch {
-        return { ok: false, error: "Slack didn't accept a test message at that URL. Check it and try again." };
-      }
-      await store.setSlackWebhook(userId, url);
+      const checked = await verifySlack(rawUrl, "your watched repos");
+      if (!checked.ok) return checked;
+      await store.setSlackWebhook(userId, checked.url);
       return { ok: true };
     },
 
     disconnectSlack: (userId) => store.setSlackWebhook(userId, undefined),
 
-    async slack(userId) {
-      const url = await store.slackWebhook(userId);
-      return url ? { connected: true, ending: url.slice(-4) } : { connected: false };
+    slack: slackStatus,
+
+    async connectRepoSlack(userId, id, rawUrl) {
+      if (!Number.isSafeInteger(id) || !(await store.listWatches(userId)).some((w) => w.id === id)) {
+        return { ok: false, error: "No such repo." };
+      }
+      const checked = await verifySlack(rawUrl, "this repo");
+      if (!checked.ok) return checked;
+      await store.setWatchSlackWebhook(userId, id, checked.url);
+      return { ok: true };
+    },
+
+    async disconnectRepoSlack(userId, id) {
+      if (Number.isSafeInteger(id)) await store.setWatchSlackWebhook(userId, id, undefined);
+    },
+
+    setEmailAlerts: (userId, on) => store.setEmailAlerts(userId, on),
+
+    async settings(userId) {
+      const [email, slack] = await Promise.all([store.emailAlerts(userId), slackStatus(userId)]);
+      return { email, slack };
     },
   };
 }
