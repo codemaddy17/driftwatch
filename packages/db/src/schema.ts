@@ -47,6 +47,26 @@ export const SCHEMA = `
     key text NOT NULL,
     at  timestamptz NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS watches (
+    id         serial PRIMARY KEY,
+    user_id    integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       text NOT NULL,
+    token_hash text NOT NULL UNIQUE,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS reports (
+    id               serial PRIMARY KEY,
+    watch_id         integer NOT NULL REFERENCES watches(id) ON DELETE CASCADE,
+    from_tag         text NOT NULL,
+    to_tag           text NOT NULL,
+    upstream_changes integer NOT NULL,
+    sites            integer NOT NULL,
+    unresolved       integer NOT NULL,
+    findings         jsonb NOT NULL,
+    created_at       timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS watches_by_user ON watches (user_id, id);
+  CREATE INDEX IF NOT EXISTS reports_by_watch ON reports (watch_id, id DESC);
   CREATE INDEX IF NOT EXISTS attempts_by_key ON attempts (key, at);
   CREATE INDEX IF NOT EXISTS runs_by_repo ON runs (repo_id, id DESC);
   CREATE INDEX IF NOT EXISTS findings_by_run ON findings (run_id);
