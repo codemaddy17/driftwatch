@@ -29,3 +29,48 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Runs the GitHub Action on a small app on an old SDK, reporting to a stub server.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a small app on stripe@18
+        run: |
+          mkdir -p "$RUNNER_TEMP/shop/src" && cd "$RUNNER_TEMP/shop"
+          echo '{"name":"shop","private":true,"type":"module","dependencies":{"stripe":"18.0.0"}}' > package.json
+          echo '{"compilerOptions":{"strict":true,"module":"nodenext","target":"es2022"},"include":["src"]}' > tsconfig.json
+          printf '%s\n' 'import Stripe from "stripe";' \
+            'const stripe = new Stripe("");' \
+            'export const charge = () => stripe.paymentIntents.create({ amount: 1, currency: "usd", payment_method_types: ["card"] });' \
+            > src/pay.ts
+          npm install --ignore-scripts --no-audit --no-fund
+      - name: Start a stub report server
+        run: |
+          node -e '
+            const http = require("http"), fs = require("fs");
+            http.createServer((req, res) => {
+              let b = ""; req.on("data", (c) => (b += c));
+              req.on("end", () => {
+                fs.writeFileSync(process.env.RUNNER_TEMP + "/got.json", JSON.stringify({ url: req.url, auth: req.headers.authorization, body: b }));
+                res.setHeader("content-type", "application/json");
+                res.end("{\"ok\":true}");
+              });
+            }).listen(8787);
+          ' &
+          sleep 1
+      - uses: ./
+        with:
+          token: dw_ci
+          path: ${{ runner.temp }}/shop
+          url: http://localhost:8787
+      - name: The report arrived with the breakage
+        run: |
+          node -e '
+            const g = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/got.json", "utf8"));
+            const b = JSON.parse(g.body);
+            if (g.url !== "/api/report" || g.auth !== "Bearer dw_ci" || b.findings.length === 0) {
+              console.error(g); process.exit(1);
+            }
+            console.log(`ok: ${b.findings.length} finding(s) reported`);
+          '

@@ -1,0 +1,82 @@
+name: Driftwatch
+description: Finds the lines a Stripe update will break, in your own CI, and sends the results to your Driftwatch account.
+branding:
+  icon: alert-triangle
+  color: red
+
+inputs:
+  token:
+    description: The repo's report token from your Driftwatch account page. Store it as a secret.
+    required: true
+  path:
+    description: Folder of the app to check, with its dependencies installed.
+    default: "."
+  url:
+    description: Driftwatch site to report to.
+    default: https://driftwatch-peach.vercel.app
+  fail-on-breakage:
+    description: Fail the job when a Stripe change reaches your code.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+
+    - name: Install Driftwatch
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        corepack enable
+        pnpm install --frozen-lockfile --ignore-scripts --prod --filter "@driftwatch/core..."
+
+    - name: Check
+      id: check
+      shell: bash
+      env:
+        APP: ${{ inputs.path }}
+        CLI: ${{ github.action_path }}/packages/core/src/cli.ts
+        OUT: ${{ runner.temp }}/driftwatch.json
+      run: |
+        set +e
+        node "$CLI" check "$APP" --json > "$OUT"
+        code=$?
+        set -e
+        if [ "$code" -ge 2 ]; then
+          echo "::error::driftwatch check couldn't run (exit $code)."
+          exit 1
+        fi
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        node -e '
+          const r = JSON.parse(require("fs").readFileSync(process.env.OUT, "utf8"));
+          const lines = r.findings.flatMap((f) => f.sites.map((s) => `  ${s.file}:${s.line}  ${f.change.detail}`));
+          console.log(`Stripe ${r.from.tag} -> ${r.to.tag}: ${r.upstreamChanges} breaking changes upstream, ${lines.length} line(s) affected here.`);
+          for (const l of lines) console.log(l);
+        '
+
+    - name: Report
+      shell: bash
+      env:
+        DRIFTWATCH_TOKEN: ${{ inputs.token }}
+        URL: ${{ inputs.url }}
+        OUT: ${{ runner.temp }}/driftwatch.json
+      run: |
+        if [ -z "$DRIFTWATCH_TOKEN" ]; then
+          echo "::error::No token. Add the DRIFTWATCH_TOKEN secret from your Driftwatch account page."
+          exit 1
+        fi
+        curl --fail-with-body -sS -X POST \
+          -H "authorization: Bearer $DRIFTWATCH_TOKEN" \
+          -H "content-type: application/json" \
+          --data-binary @"$OUT" \
+          "${URL%/}/api/report"
+        echo
+
+    - name: Fail on breakage
+      if: inputs.fail-on-breakage == 'true' && steps.check.outputs.code == '1'
+      shell: bash
+      run: |
+        echo "::error::A Stripe change reaches this code. See the lines above."
+        exit 1
