@@ -107,8 +107,6 @@ The website has sign-up, log-in and password-reset pages. Start it with
 choose a password from the link sent to it. With no mail service set up, that link is printed in the
 terminal and saved to `~/.driftwatch/outbox.txt`.
 
-Accounts don't unlock anything yet: watching repos from the browser is still to come.
-
 Driftwatch needs no database setup: it runs Postgres inside its own process and saves to
 `~/.driftwatch`.
 
@@ -123,6 +121,26 @@ Driftwatch needs no database setup: it runs Postgres inside its own process and 
 
 Run it behind a proxy that sets `x-forwarded-for`, as hosting services do. The limits on guessing and
 on sending email rely on it.
+
+## Watch from the website
+
+Sign in, open your account page, and add a repo under "Watch a repo". You get a token, shown once, and a
+workflow file. Add the token to the repo as the `DRIFTWATCH_TOKEN` secret and commit the workflow as
+`.github/workflows/driftwatch.yml`.
+
+The workflow runs the check in your own GitHub Actions job every day and on each push, then sends the
+result to the site. Your account page shows the lines that break, and you get an email when a report has
+breakage you haven't been told about. Your code stays in your CI: the site receives the Stripe versions,
+counts, and for each affected line its path, line number and the Stripe change.
+
+The action takes these inputs:
+
+| Input | Default | What it does |
+| --- | --- | --- |
+| `token` | required | The repo's report token |
+| `path` | `.` | Folder of the app, with its dependencies installed |
+| `url` | the Driftwatch site | Where to send the report |
+| `fail-on-breakage` | `false` | Fail the job when a Stripe change reaches your code |
 
 ## How it works
 
@@ -179,7 +197,8 @@ match. Details are in the [providers README](packages/providers/README.md).
 - [x] `driftwatch check`: match the two and show the lines
 - [x] Landing page
 - [x] Watch repos and re-check them when Stripe ships a new version
-- [ ] GitHub App, with email and Slack alerts
+- [x] Watch repos from the website, with a GitHub Action and email alerts
+- [ ] Slack alerts
 - [ ] Pull requests with a tested fix, never pushed to your default branch
 - [ ] OpenAI and Twilio
 
@@ -192,8 +211,9 @@ match. Details are in the [providers README](packages/providers/README.md).
 | [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
 | [`packages/db`](packages/db) | The database: accounts, watched repos, check history |
 | [`packages/auth`](packages/auth) | Sign up, log in and sessions |
+| [`packages/watch`](packages/watch) | Repos watched from the website: tokens, reports, alert emails |
 | [`apps/worker`](apps/worker) | Re-checks watched repos after a Stripe release |
-| [`apps/web`](apps/web) | The landing page |
+| [`apps/web`](apps/web) | The website: landing page, accounts, watched repos |
 
 ```bash
 pnpm test
