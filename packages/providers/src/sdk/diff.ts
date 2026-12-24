@@ -10,6 +10,12 @@ function agreed(infos: MemberInfo[]): MemberInfo | undefined {
   return first && infos.every((i) => shape(i) === shape(first)) ? first : undefined;
 }
 
+/** Request types are named for what they are: `…Params`, `…Param` (OpenAI), `…Options` (Twilio). */
+const isRequestType = (owner: string) => /(?:Params?|Options)$/.test(owner);
+
+/** The type a member belongs to, from its symbol: `ChatCompletion.Choice.message` -> `Choice`. Works for members declared in type aliases too. */
+const ownerOf = (symbol: string) => symbol.split(".").at(-2) ?? "";
+
 const short = (types: string[]) => {
   const text = types.join(" | ");
   return text.length > 160 ? `${text.slice(0, 160)}…` : text;
@@ -57,9 +63,11 @@ export function diffSdkVersions(provider: Provider, a: SdkSurface, b: SdkSurface
     if (!afterInfos) {
       if (before.some((i) => i.member === "method")) {
         add("operation_removed", "call", [symbol], symbol, `${symbol}() is no longer in the SDK`);
+      } else if (isRequestType(ownerOf(symbol))) {
+        add("param_removed", "param", [symbol], symbol, `${symbol} is no longer accepted by the SDK`);
       } else {
+        // A field change also reaches code that builds the object (see match), so one change covers both.
         add("field_removed", "field", [symbol], symbol, `${symbol} is no longer in the SDK`);
-        add("param_removed", "param", [symbol], symbol, `${symbol} is no longer in the SDK`);
       }
       continue;
     }
@@ -71,18 +79,21 @@ export function diffSdkVersions(provider: Provider, a: SdkSurface, b: SdkSurface
       add("field_now_optional", "field", [symbol], symbol, `${symbol} may now be missing or null`);
     }
     if (was.optional && !now.optional) {
-      const calls = callers.get(now.owner) ?? [];
-      const props = holders.get(now.owner) ?? [];
+      const calls = callers.get(ownerOf(symbol)) ?? [];
+      const props = holders.get(ownerOf(symbol)) ?? [];
       if (calls.length) add("param_now_required", "call", calls, symbol, `${symbol} is now required`);
       if (props.length) add("param_now_required", "param", props, symbol, `${symbol} is now required`);
     }
 
     const removed = was.union.filter((t) => !now.union.includes(t));
     const addedShapes = now.union.filter((t) => !was.union.includes(t) && !now.literals.includes(t));
-    if (removed.length || addedShapes.length) {
-      const detail = `${symbol} changed type: ${short(was.union)} -> ${short(now.union)}`;
-      add("field_type_changed", "field", [symbol], symbol, detail);
+    const detail = `${symbol} changed type: ${short(was.union)} -> ${short(now.union)}`;
+    if (isRequestType(ownerOf(symbol))) {
+      // Callers only break when something they may send is no longer accepted.
       if (removed.length) add("param_type_changed", "param", [symbol], symbol, detail);
+    } else if (removed.length || addedShapes.length) {
+      // Readers break on a value they can't get any more, or a new shape they must now handle.
+      add("field_type_changed", "field", [symbol], symbol, detail);
     }
   }
   return changes;

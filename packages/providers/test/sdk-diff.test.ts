@@ -34,11 +34,16 @@ describe("sdk diff", () => {
     ]);
   });
 
-  it("reports a removed property for both readers and writers", () => {
+  it("reports a removed property once: as a param on request types, as a field otherwise", () => {
     expect(diff("export interface Msg { id: string; text: string }", "export interface Msg { id: string }")).toEqual([
       "field_removed field Msg.text",
-      "param_removed param Msg.text",
     ]);
+    expect(
+      diff(
+        "export interface SendParams { a?: string; b?: string }\nexport interface ListOptions { c?: string; d?: string }",
+        "export interface SendParams { a?: string }\nexport interface ListOptions { c?: string }",
+      ),
+    ).toEqual(["param_removed param SendParams.b", "param_removed param ListOptions.d"]);
   });
 
   it("ignores additions", () => {
@@ -68,15 +73,15 @@ export declare class Chats { create(body: CreateParams): void }`;
     expect(diff(before, after)).toEqual(["param_now_required param CreateParams.parts"]);
   });
 
-  it("separates what breaks readers from what breaks writers when a type changes", () => {
+  it("judges a changed type by who sees it: readers of responses, writers of requests", () => {
     const a = "export interface Msg { role: 'user' | 'assistant'; content: string; size: number }";
-    // role: a value removed breaks both; content: widened breaks readers only; size: a new literal isn't flagged.
+    // role: a value removed; content: widened, which readers must now handle; size: a new literal isn't flagged.
     const b = "export interface Msg { role: 'user'; content: string | Array<Part>; size: number | 1 }\ninterface Part {}";
-    expect(diff(a, b)).toEqual([
-      "field_type_changed field Msg.role",
-      "param_type_changed param Msg.role",
-      "field_type_changed field Msg.content",
-    ]);
+    expect(diff(a, b)).toEqual(["field_type_changed field Msg.role", "field_type_changed field Msg.content"]);
+    // On a request type only a value that's no longer accepted breaks callers; widening doesn't.
+    const p = "export interface UserMessageParam { role: 'user' | 'developer'; content: string }";
+    const q = "export interface UserMessageParam { role: 'user'; content: string | Array<Part> }\ninterface Part {}";
+    expect(diff(p, q)).toEqual(["param_type_changed param UserMessageParam.role"]);
   });
 
   it("treats spellings of the same type as equal", () => {
@@ -91,7 +96,6 @@ export declare class Chats { create(body: CreateParams): void }`;
   it("keeps string literals intact when comparing", () => {
     expect(diff("export interface E { type: 'response.text.delta' }", "export interface E { type: 'response.audio.delta' }")).toEqual([
       "field_type_changed field E.type",
-      "param_type_changed param E.type",
     ]);
   });
 

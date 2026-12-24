@@ -14,8 +14,6 @@ export interface MemberInfo {
   union: string[];
   /** Members of `union` that are literal types ('a', 1, true). */
   literals: string[];
-  /** Simple name of the declaring interface or class. */
-  owner: string;
   /** Simple names of the types its type (property) or parameters (method) refer to. */
   refs: string[];
 }
@@ -105,11 +103,6 @@ function propertyInfo(type: ts.TypeNode | undefined): Pick<MemberInfo, "nullable
   };
 }
 
-function ownerName(decl: ts.Node): string {
-  const parent = decl.parent;
-  return (ts.isInterfaceDeclaration(parent) || ts.isClassDeclaration(parent)) && parent.name ? parent.name.text : "";
-}
-
 /**
  * Reads every declaration file of an installed SDK package (`…/node_modules/<package>`) and
  * lists the members the scanner can report, named exactly as the scanner names them.
@@ -148,14 +141,12 @@ export function sdkSurface(packageRoot: string, provider: Provider): SdkSurface 
                 nullable: false,
                 union: [],
                 literals: [],
-                owner: ownerName(node),
                 refs: [...new Set((node as ts.MethodDeclaration).parameters.flatMap((p) => [...referencedTypes(p.type)]))],
               }
             : {
                 member: "property",
                 optional: !!(node as ts.PropertySignature).questionToken,
                 ...propertyInfo((node as ts.PropertySignature).type),
-                owner: ownerName(node),
                 refs: [...referencedTypes((node as ts.PropertySignature).type)],
               };
           const list = members.get(described.symbol) ?? [];
