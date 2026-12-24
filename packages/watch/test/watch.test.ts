@@ -219,4 +219,57 @@ describe("watches", () => {
       expect(slack).toHaveLength(1);
     });
   });
+
+  describe("tokens and alert settings", () => {
+    const HOOK = "https://hooks.slack.com/services/T000/B000/accountHook1";
+    const REPO_HOOK = "https://hooks.slack.com/services/T000/B000/repoHook5678";
+    const broken = () => checkJson([finding([{ file: "a.ts", line: 7, column: 1 }])]);
+
+    it("gives a repo a new token and stops accepting the old one", async () => {
+      const { token, watch } = await add();
+      expect(await watches.rotateToken(ada + 1, watch.id)).toMatchObject({ ok: false });
+      const r = await watches.rotateToken(ada, watch.id);
+      if (!r.ok) throw new Error(r.error);
+      expect(r.token).toMatch(/^dw_/);
+      expect(r.token).not.toBe(token);
+      expect(await watches.ingest(token, checkJson([]))).toMatchObject({ ok: false, status: 401 });
+      expect(await watches.ingest(r.token, checkJson([]))).toMatchObject({ ok: true });
+    });
+
+    it("stops emailing when email alerts are off, and still posts to Slack", async () => {
+      await watches.connectSlack(ada, HOOK);
+      slack = [];
+      await watches.setEmailAlerts(ada, false);
+      expect(await watches.settings(ada)).toEqual({ email: false, slack: { connected: true, ending: "ook1" } });
+      const { token } = await add();
+      expect(await watches.ingest(token, broken())).toMatchObject({ ok: true, newFindings: 1 });
+      expect(sent).toEqual([]);
+      expect(slack).toHaveLength(1);
+    });
+
+    it("posts a repo's alerts to its own Slack channel instead of the account's", async () => {
+      await watches.connectSlack(ada, HOOK);
+      const { token, watch } = await add();
+      expect(await watches.connectRepoSlack(ada, watch.id, "https://evil.test/x")).toMatchObject({ ok: false });
+      expect(await watches.connectRepoSlack(ada + 1, watch.id, REPO_HOOK)).toMatchObject({ ok: false });
+      expect(await watches.connectRepoSlack(ada, watch.id, REPO_HOOK)).toEqual({ ok: true });
+      slack = [];
+      await watches.ingest(token, broken());
+      expect(slack.map((m) => m.url)).toEqual([REPO_HOOK]);
+
+      const [listed] = await watches.list(ada);
+      expect(listed!.slack).toEqual({ ending: "5678" });
+      expect(JSON.stringify(listed)).not.toContain("repoHook");
+
+      await watches.disconnectRepoSlack(ada, watch.id);
+      expect((await watches.list(ada))[0]!.slack).toBeUndefined();
+    });
+
+    it("doesn't save a repo's Slack URL when the test message fails", async () => {
+      const { watch } = await add();
+      slackStatus = 404;
+      expect(await watches.connectRepoSlack(ada, watch.id, REPO_HOOK)).toMatchObject({ ok: false });
+      expect((await watches.list(ada))[0]!.slack).toBeUndefined();
+    });
+  });
 });

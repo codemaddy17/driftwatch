@@ -95,3 +95,34 @@ export async function disconnectSlack(): Promise<void> {
   await (await watches()).disconnectSlack(user.id);
   revalidatePath("/account");
 }
+
+export async function rotateToken(_: WatchState, form: FormData): Promise<WatchState> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  const result = await (await watches()).rotateToken(user.id, Number(field(form, "id")));
+  if (!result.ok) return { error: result.error };
+  return { token: result.token, name: field(form, "name") };
+}
+
+export async function connectRepoSlack(_: FormState, form: FormData): Promise<FormState> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  const result = await (await watches()).connectRepoSlack(user.id, Number(field(form, "id")), field(form, "url"));
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/account");
+  return {};
+}
+
+export async function disconnectRepoSlack(form: FormData): Promise<void> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  await (await watches()).disconnectRepoSlack(user.id, Number(field(form, "id")));
+  revalidatePath("/account");
+}
+
+export async function setEmailAlerts(form: FormData): Promise<void> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  await (await watches()).setEmailAlerts(user.id, field(form, "on") === "true");
+  revalidatePath("/account");
+}

@@ -34,6 +34,7 @@ export const SCHEMA = `
     created_at    timestamptz NOT NULL DEFAULT now()
   );
   ALTER TABLE users ADD COLUMN IF NOT EXISTS slack_webhook text;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS email_alerts boolean NOT NULL DEFAULT true;
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash text PRIMARY KEY,
     user_id    integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -66,6 +67,7 @@ export const SCHEMA = `
     findings         jsonb NOT NULL,
     created_at       timestamptz NOT NULL DEFAULT now()
   );
+  ALTER TABLE watches ADD COLUMN IF NOT EXISTS slack_webhook text;
   ALTER TABLE reports ADD COLUMN IF NOT EXISTS provider text NOT NULL DEFAULT 'stripe';
   CREATE INDEX IF NOT EXISTS reports_by_provider ON reports (watch_id, provider, id DESC);
   CREATE INDEX IF NOT EXISTS watches_by_user ON watches (user_id, id);
