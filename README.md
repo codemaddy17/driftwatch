@@ -133,6 +133,10 @@ result to the site. Your account page shows the lines that break, and you get an
 breakage you haven't been told about. Your code stays in your CI: the site receives the Stripe versions,
 counts, and for each affected line its path, line number and the Stripe change.
 
+To get alerts in Slack too, add an
+[incoming webhook](https://api.slack.com/messaging/webhooks) for a channel and paste its URL under
+"Slack alerts" on the account page. Driftwatch sends a test message before saving it.
+
 The action takes these inputs:
 
 | Input | Default | What it does |
@@ -198,7 +202,7 @@ match. Details are in the [providers README](packages/providers/README.md).
 - [x] Landing page
 - [x] Watch repos and re-check them when Stripe ships a new version
 - [x] Watch repos from the website, with a GitHub Action and email alerts
-- [ ] Slack alerts
+- [x] Slack alerts
 - [ ] Pull requests with a tested fix, never pushed to your default branch
 - [ ] OpenAI and Twilio
 
@@ -211,7 +215,7 @@ match. Details are in the [providers README](packages/providers/README.md).
 | [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
 | [`packages/db`](packages/db) | The database: accounts, watched repos, check history |
 | [`packages/auth`](packages/auth) | Sign up, log in and sessions |
-| [`packages/watch`](packages/watch) | Repos watched from the website: tokens, reports, alert emails |
+| [`packages/watch`](packages/watch) | Repos watched from the website: tokens, reports, email and Slack alerts |
 | [`apps/worker`](apps/worker) | Re-checks watched repos after a Stripe release |
 | [`apps/web`](apps/web) | The website: landing page, accounts, watched repos |
 

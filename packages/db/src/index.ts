@@ -90,7 +90,11 @@ export interface Store {
   countWatches(userId: number): Promise<number>;
   /** The user's watches, oldest first, each with its latest report. */
   listWatches(userId: number): Promise<(Watch & { last?: Report })[]>;
-  watchForToken(tokenHash: string): Promise<(Watch & { email: string }) | undefined>;
+  /** The watch, with where its owner wants alerts sent. */
+  watchForToken(tokenHash: string): Promise<(Watch & { email: string; slackWebhook?: string }) | undefined>;
+  slackWebhook(userId: number): Promise<string | undefined>;
+  /** Saves the user's Slack incoming-webhook URL, or clears it with undefined. */
+  setSlackWebhook(userId: number, url: string | undefined): Promise<void>;
   /** Deletes the watch and its reports. False if it isn't this user's. */
   removeWatch(userId: number, id: number): Promise<boolean>;
   saveReport(watchId: number, report: NewReport): Promise<void>;
@@ -304,12 +308,25 @@ export async function openStore(target?: string): Promise<Store> {
     },
 
     async watchForToken(tokenHash) {
-      const { rows } = await db.query<Watch & { email: string }>(
-        `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt", u.email
+      const { rows } = await db.query<Watch & { email: string; slackWebhook: string | null }>(
+        `SELECT w.id, w.user_id AS "userId", w.name, w.created_at AS "createdAt", u.email,
+                u.slack_webhook AS "slackWebhook"
          FROM watches w JOIN users u ON u.id = w.user_id WHERE w.token_hash = $1`,
         [tokenHash],
       );
-      return rows[0];
+      const row = rows[0];
+      return row ? { ...row, slackWebhook: row.slackWebhook ?? undefined } : undefined;
+    },
+
+    async slackWebhook(userId) {
+      const { rows } = await db.query<{ url: string | null }>("SELECT slack_webhook AS url FROM users WHERE id = $1", [
+        userId,
+      ]);
+      return rows[0]?.url ?? undefined;
+    },
+
+    async setSlackWebhook(userId, url) {
+      await db.query("UPDATE users SET slack_webhook = $2 WHERE id = $1", [userId, url ?? null]);
     },
 
     async removeWatch(userId, id) {

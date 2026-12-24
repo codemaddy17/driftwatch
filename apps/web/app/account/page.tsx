@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { deleteAccount, logOut, removeWatch } from "@/app/actions";
+import { deleteAccount, disconnectSlack, logOut, removeWatch } from "@/app/actions";
 import s from "@/components/Account.module.css";
 import { AccountShell } from "@/components/AccountShell";
 import { AddRepo } from "@/components/AddRepo";
 import { AuthForm } from "@/components/AuthForm";
+import { SlackForm } from "@/components/SlackForm";
 import { currentUser, watches } from "@/lib/session";
 import { workflowYaml } from "@/lib/workflow";
 
@@ -15,7 +16,8 @@ const when = (d: Date) => `${d.toISOString().slice(0, 16).replace("T", " ")} UTC
 export default async function AccountPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const repos = await (await watches()).list(user.id);
+  const service = await watches();
+  const [repos, slack] = await Promise.all([service.list(user.id), service.slack(user.id)]);
 
   return (
     <AccountShell title="You’re in.">
@@ -61,6 +63,19 @@ export default async function AccountPage() {
         );
       })}
       <AddRepo workflow={workflowYaml()} />
+      {slack.connected ? (
+        <form action={disconnectSlack} className={s.panel}>
+          <p>
+            <strong>Slack alerts are on.</strong> New breakage goes to the channel behind the webhook ending in{" "}
+            <code>…{slack.ending}</code>, as well as to your email.
+          </p>
+          <button type="submit" className={s.quiet}>
+            Disconnect Slack
+          </button>
+        </form>
+      ) : (
+        <SlackForm />
+      )}
       <form action={logOut} className={s.panel}>
         <p>
           Signed in as <strong>{user.email}</strong>
@@ -69,7 +84,7 @@ export default async function AccountPage() {
       </form>
       <details className={s.other}>
         <summary>Delete my account</summary>
-        <p>This removes your email, password and watched repos for good. Enter your password to confirm.</p>
+        <p>This removes your email, password, watched repos and Slack connection for good. Enter your password to confirm.</p>
         <AuthForm action={deleteAccount} submit="Delete account" password="current" />
       </details>
     </AccountShell>
