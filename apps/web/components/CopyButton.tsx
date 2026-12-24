@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function CopyButton({ text, className }: { text: string; className?: string }) {
+export function CopyButton({
+  text,
+  className,
+  label = "Copy commands",
+}: {
+  text: string;
+  className?: string;
+  label?: string;
+}) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -22,7 +30,7 @@ export function CopyButton({ text, className }: { text: string; className?: stri
   return (
     <button type="button" className={className} onClick={copy}>
       <span aria-live="polite">
-        {state === "done" ? "Copied" : state === "failed" ? "Select the text to copy" : "Copy commands"}
+        {state === "done" ? "Copied" : state === "failed" ? "Select the text to copy" : label}
       </span>
     </button>
   );

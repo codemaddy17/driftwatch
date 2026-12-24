@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { auth, clearSession, sessionToken, setSession, visitorIp } from "@/lib/session";
+import { auth, clearSession, currentUser, sessionToken, setSession, visitorIp, watches } from "@/lib/session";
 
 /* Next.js rejects server actions posted from another origin, which covers cross-site forgery. */
 
@@ -54,4 +55,27 @@ export async function deleteAccount(_: FormState, form: FormData): Promise<FormS
   if (!result.ok) return { error: result.error };
   await clearSession();
   redirect("/");
+}
+
+export interface WatchState {
+  error?: string;
+  /** Shown once, right after the repo is added; only its hash is kept. */
+  token?: string;
+  name?: string;
+}
+
+export async function addWatch(_: WatchState, form: FormData): Promise<WatchState> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  const result = await (await watches()).add(user.id, field(form, "name"));
+  if (!result.ok) return { error: result.error, name: field(form, "name") };
+  revalidatePath("/account");
+  return { token: result.token, name: result.watch.name };
+}
+
+export async function removeWatch(form: FormData): Promise<void> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  await (await watches()).remove(user.id, Number(field(form, "id")));
+  revalidatePath("/account");
 }
