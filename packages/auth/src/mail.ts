@@ -10,6 +10,17 @@ export interface Email {
 
 export type Send = (email: Email) => Promise<void>;
 
+/** The email service answered but wouldn't send, with its reason. */
+export class MailRefused extends Error {
+  readonly status: number;
+
+  constructor(status: number, reason: string) {
+    super(`Sending email failed (${status}): ${reason}`);
+    this.name = "MailRefused";
+    this.status = status;
+  }
+}
+
 /**
  * Sends through Resend when RESEND_API_KEY and MAIL_FROM are set. Otherwise, in development
  * only, writes each email to the console and to `outbox.txt`: those links sign people in, so
@@ -38,5 +49,14 @@ async function resend(key: string, from: string, email: Email): Promise<void> {
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({ from, ...email }),
   });
-  if (!res.ok) throw new Error(`Sending email failed (${res.status}).`);
+  if (!res.ok) {
+    let reason = "no reason given";
+    try {
+      const body = (await res.json()) as { message?: unknown };
+      if (typeof body.message === "string") reason = body.message;
+    } catch {
+      // not JSON
+    }
+    throw new MailRefused(res.status, reason);
+  }
 }

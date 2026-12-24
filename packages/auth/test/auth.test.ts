@@ -1,6 +1,6 @@
 import { openStore, type Store } from "@driftwatch/db";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createAuth, type Auth, type Email } from "../src/index.ts";
+import { createAuth, MailRefused, type Auth, type Email } from "../src/index.ts";
 
 const PASSWORD = "correct-horse-battery";
 const IP = "203.0.113.1";
@@ -37,6 +37,27 @@ describe("accounts", () => {
     return r.token;
   };
 
+  it("puts the link's expiry in the subject, so mail apps don't stack new emails under expired ones", async () => {
+    await auth.requestLink("ada@example.com", IP);
+    expect(sent.at(-1)!.subject).toBe("Finish signing up to Driftwatch (link expires 01:00 UTC)");
+    time += 2 * 60 * MINUTE;
+    await auth.requestLink("ada@example.com", IP);
+    expect(sent.at(-1)!.subject).toBe("Finish signing up to Driftwatch (link expires 03:00 UTC)");
+  });
+
+  it("says plainly when the email service won't deliver to an address", async () => {
+    const refusing = createAuth(store, {
+      appUrl: "https://driftwatch.test",
+      send: async () => {
+        throw new MailRefused(403, "You can only send testing emails to your own email address.");
+      },
+      now: () => new Date(time),
+    });
+    const r = await refusing.requestLink("bob@example.com", IP);
+    expect(r).toMatchObject({ ok: false });
+    expect(r.ok ? "" : r.error).toMatch(/can't send email to that address yet/);
+  });
+
   it("creates the account only once the emailed link is used", async () => {
     expect(await auth.requestLink("Ada@Example.com ", IP)).toEqual({ ok: true });
     expect(sent.at(-1)).toMatchObject({ to: "ada@example.com" });
@@ -49,10 +70,10 @@ describe("accounts", () => {
 
   it("answers the same whether or not the email has an account, but words the email differently", async () => {
     const fresh = await auth.requestLink("ada@example.com", IP);
-    expect(sent.at(-1)?.subject).toBe("Finish signing up to Driftwatch");
+    expect(sent.at(-1)?.subject).toMatch(/^Finish signing up to Driftwatch \(/);
     await auth.setPassword(emailed(), PASSWORD);
     expect(await auth.requestLink("ada@example.com", IP)).toEqual(fresh);
-    expect(sent.at(-1)?.subject).toBe("Reset your Driftwatch password");
+    expect(sent.at(-1)?.subject).toMatch(/^Reset your Driftwatch password \(/);
   });
 
   it("resets a password and signs out every other session", async () => {

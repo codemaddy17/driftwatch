@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMailer } from "../src/mail.ts";
+import { createMailer, MailRefused } from "../src/mail.ts";
 
 const message = { to: "ada@example.com", subject: "Hi", text: "https://x.test/set-password?token=abc" };
 
@@ -43,5 +43,14 @@ describe("createMailer", () => {
   it("fails loudly when Resend refuses", async () => {
     vi.stubGlobal("fetch", async () => new Response("no", { status: 403 }));
     await expect(createMailer({ RESEND_API_KEY: "k", MAIL_FROM: "hi@x.test" })(message)).rejects.toThrow("403");
+  });
+
+  it("says why Resend refused, from its answer", async () => {
+    const reason = "You can only send testing emails to your own email address (owner@x.test).";
+    vi.stubGlobal("fetch", async () => Response.json({ statusCode: 403, message: reason, name: "validation_error" }, { status: 403 }));
+    const err = await createMailer({ RESEND_API_KEY: "k", MAIL_FROM: "hi@x.test" })(message).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(MailRefused);
+    expect(err).toMatchObject({ status: 403 });
+    expect((err as Error).message).toContain(reason);
   });
 });

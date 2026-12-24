@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Store, User } from "@driftwatch/db";
-import type { Send } from "./mail.ts";
+import { MailRefused, type Send } from "./mail.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
-export { createMailer, type Email, type Send } from "./mail.ts";
+export { createMailer, MailRefused, type Email, type Send } from "./mail.ts";
 export type { User };
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -96,11 +96,22 @@ export function createAuth(store: Store, { appUrl, send, now = () => new Date() 
       await store.createEmailToken(digest(token), email, new Date(time + LINK_MS));
       const link = `${appUrl.replace(/\/$/, "")}/set-password?token=${token}`;
       const what = exists ? "reset your password" : "choose a password and finish signing up";
-      await send({
-        to: email,
-        subject: exists ? "Reset your Driftwatch password" : "Finish signing up to Driftwatch",
-        text: `Open this link within an hour to ${what}:\n\n${link}\n\nIf you didn't ask for this, ignore this email.`,
-      });
+      // The expiry in the subject also keeps mail apps from stacking a new link under an expired one.
+      const expires = `${new Date(time + LINK_MS).toISOString().slice(11, 16)} UTC`;
+      try {
+        await send({
+          to: email,
+          subject: `${exists ? "Reset your Driftwatch password" : "Finish signing up to Driftwatch"} (link expires ${expires})`,
+          text: `Open this link within an hour to ${what}:\n\n${link}\n\nIf you didn't ask for this, ignore this email.`,
+        });
+      } catch (err) {
+        // 403/422: the service won't deliver to this address (for example a test sender that only reaches its owner).
+        if (err instanceof MailRefused && (err.status === 403 || err.status === 422)) {
+          console.error(`driftwatch: ${err.message}`);
+          return { ok: false, error: "We can't send email to that address yet. Check it, or try again later." };
+        }
+        throw err;
+      }
       return { ok: true };
     },
 
