@@ -31,10 +31,18 @@ export const stripe: Provider = {
   isPlumbing: (typeText) => /Resource\b/.test(typeText),
 };
 
-/** openai-node: methods on resource classes, data on interfaces. Names don't depend on file layout, which moves between versions. */
+/**
+ * openai-node: methods on resource classes, data on interfaces. Names don't depend on file layout,
+ * which moves between versions. Resource classes hold sub-resources as properties
+ * (`OpenAI#chat`, `Beta#chat`): counting them catches a resource that moved or went away.
+ */
 export const openai: Provider = {
   id: "openai",
   packages: ["openai"],
+  // _vendor bundles a JSON-schema library; internal is the SDK's own plumbing.
+  isInternalPath: (p) => /^(?:_vendor|internal)\//.test(p),
+  isInternal: (name) => name.startsWith("_") || name.startsWith("#"),
+  classProperties: true,
 };
 
 /**

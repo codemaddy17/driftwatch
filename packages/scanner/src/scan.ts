@@ -205,6 +205,7 @@ function describe(decl: ts.Declaration, owner: ReturnType<typeof providerLookup>
   // Methods are calls. Properties count only on data shapes (interfaces), not on SDK classes:
   // class properties such as `Stripe#customers` are plumbing, not API surface.
   const { provider, pathInPackage } = owned;
+  if (provider.isInternalPath?.(pathInPackage)) return undefined;
   const classProperty = provider.classProperties === true && ts.isPropertyDeclaration(decl) && isPublic(decl);
   const member =
     ts.isMethodDeclaration(decl) || ts.isMethodSignature(decl)

@@ -15,6 +15,13 @@ describe("scan: openai", () => {
     expect(sites).toContain("10 openai field ChatCompletionMessage.content");
   });
 
+  it("records the resource path a call goes through, so a moved resource is caught", () => {
+    const sites = brief("openai-basic");
+    expect(sites).toContain("6 openai field OpenAI.chat");
+    expect(sites).toContain("6 openai field Chat.completions");
+    expect(sites.filter((s) => / [A-Za-z]+\._/.test(s))).toEqual([]);
+  });
+
   it("reports the installed OpenAI version", () => {
     expect(scan(fixture("openai-basic")).sdkVersions).toEqual({ openai: "6.49.0" });
   });
