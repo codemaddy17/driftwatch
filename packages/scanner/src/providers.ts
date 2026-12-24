@@ -31,4 +31,26 @@ export const stripe: Provider = {
   isPlumbing: (typeText) => /Resource\b/.test(typeText),
 };
 
-export const defaultProviders: readonly Provider[] = [stripe];
+/** openai-node: methods on resource classes, data on interfaces. Names don't depend on file layout, which moves between versions. */
+export const openai: Provider = {
+  id: "openai",
+  packages: ["openai"],
+};
+
+/**
+ * twilio-node: response fields are properties of `…Instance` classes, and type names repeat across
+ * products (`MessageInstance` in api/v2010 and conversations/v1), so `lib/rest/<product>/<version>/`
+ * qualifies them. Members starting with `_` are internals.
+ */
+export const twilio: Provider = {
+  id: "twilio",
+  packages: ["twilio"],
+  namespaceOf: (p) => {
+    const m = /^lib\/rest\/([a-z0-9]+)\/(v[0-9a-z]+)\//.exec(p);
+    return m ? [m[1]!, m[2]!] : [];
+  },
+  isInternal: (name) => name.startsWith("_"),
+  classProperties: true,
+};
+
+export const defaultProviders: readonly Provider[] = [stripe, openai, twilio];
