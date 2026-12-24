@@ -17,6 +17,18 @@ inputs:
   fail-on-breakage:
     description: Fail the job when a Stripe change reaches your code.
     default: "false"
+  fix:
+    description: Open a pull request that fixes the affected lines. Needs anthropic-api-key, and permissions contents and pull-requests set to write.
+    default: "false"
+  anthropic-api-key:
+    description: Your Anthropic API key, used to write the fix. Store it as a secret. The affected files are sent to Anthropic under your account.
+    default: ""
+  test-command:
+    description: Command that must pass after the fix before a pull request opens, such as npm test.
+    default: ""
+  model:
+    description: Claude model that writes the fix.
+    default: claude-opus-5-5
 
 runs:
   using: composite
@@ -30,7 +42,7 @@ runs:
       working-directory: ${{ github.action_path }}
       run: |
         corepack enable
-        pnpm install --frozen-lockfile --ignore-scripts --prod --filter "@driftwatch/core..."
+        pnpm install --frozen-lockfile --ignore-scripts --prod --filter "@driftwatch/fix..."
 
     - name: Check
       id: check
@@ -73,6 +85,65 @@ runs:
           --data-binary @"$OUT" \
           "${URL%/}/api/report"
         echo
+
+    - name: Fix
+      id: fix
+      if: inputs.fix == 'true' && steps.check.outputs.code == '1'
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        APP: ${{ inputs.path }}
+        CLI: ${{ github.action_path }}/packages/fix/src/cli.ts
+        OUT: ${{ runner.temp }}/driftwatch.json
+        FIX_OUT: ${{ runner.temp }}/driftwatch-fix
+        TEST: ${{ inputs.test-command }}
+        MODEL: ${{ inputs.model }}
+      run: |
+        if [ -z "$ANTHROPIC_API_KEY" ]; then
+          echo "::error::fix is on but anthropic-api-key is empty. Add an ANTHROPIC_API_KEY secret and pass it in."
+          exit 1
+        fi
+        set +e
+        node "$CLI" "$APP" --result "$OUT" --out "$FIX_OUT" --test "$TEST" --model "$MODEL"
+        code=$?
+        set -e
+        case "$code" in
+          0) echo "fixed=true" >> "$GITHUB_OUTPUT" ;;
+          1) echo "Nothing could be fixed automatically; no pull request." ;;
+          3) echo "::warning::The fix didn't pass verification, so no pull request was opened. See the log above." ;;
+          *) echo "::error::driftwatch-fix couldn't run (exit $code)."; exit 1 ;;
+        esac
+
+    - name: Open pull request
+      if: steps.fix.outputs.fixed == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        APP: ${{ inputs.path }}
+        OUT: ${{ runner.temp }}/driftwatch.json
+        FIX_OUT: ${{ runner.temp }}/driftwatch-fix
+        BASE: ${{ github.event.repository.default_branch }}
+      run: |
+        tag=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.OUT, "utf8")).to.tag)')
+        if ! [[ "$tag" =~ ^v[0-9]+$ ]]; then echo "::error::Unexpected Stripe tag: $tag"; exit 1; fi
+        branch="driftwatch/stripe-$tag"
+        cd "$APP"
+        node -e '
+          const o = JSON.parse(require("fs").readFileSync(process.env.FIX_OUT + "/outcome.json", "utf8"));
+          for (const f of o.fixed) console.log(f.file);
+        ' > "$FIX_OUT/files.txt"
+        if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+          echo "Branch $branch already exists, so a fix for Stripe $tag was already proposed. Delete that branch to get a new one."
+          while IFS= read -r file; do git checkout -- "$file"; done < "$FIX_OUT/files.txt"
+          exit 0
+        fi
+        git switch -c "$branch"
+        while IFS= read -r file; do git add -- "$file"; done < "$FIX_OUT/files.txt"
+        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+          commit -q -m "$(cat "$FIX_OUT/title.txt")"
+        # A new branch only: never the default branch, never a force-push.
+        git push origin "HEAD:refs/heads/$branch"
+        gh pr create --base "$BASE" --head "$branch" --title "$(cat "$FIX_OUT/title.txt")" --body-file "$FIX_OUT/body.md"
 
     - name: Fail on breakage
       if: inputs.fail-on-breakage == 'true' && steps.check.outputs.code == '1'

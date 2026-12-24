@@ -137,6 +137,20 @@ To get alerts in Slack too, add an
 [incoming webhook](https://api.slack.com/messaging/webhooks) for a channel and paste its URL under
 "Slack alerts" on the account page. Driftwatch sends a test message before saving it.
 
+### Pull requests with a fix
+
+Turn on `fix` and the action also proposes the fix. For each affected file, Claude writes small edits
+meant to work on both your current and the new Stripe version, so the pull request can merge before you
+upgrade. Before anything is pushed, the edits are verified: a fresh check must find no new breakage, and
+your `test-command` must pass. If either fails, the files are put back and no pull request opens. Lines
+Claude can't fix safely are listed for you instead.
+
+The pull request goes to a new branch, `driftwatch/stripe-<version>`, never to your default branch, and
+there is one per Stripe version. You need an `ANTHROPIC_API_KEY` secret, the workflow permissions
+`contents: write` and `pull-requests: write`, and "Allow GitHub Actions to create pull requests" turned on
+under Settings → Actions → General. The affected files are sent to Anthropic under your key; they never
+reach Driftwatch.
+
 The action takes these inputs:
 
 | Input | Default | What it does |
@@ -145,6 +159,10 @@ The action takes these inputs:
 | `path` | `.` | Folder of the app, with its dependencies installed |
 | `url` | the Driftwatch site | Where to send the report |
 | `fail-on-breakage` | `false` | Fail the job when a Stripe change reaches your code |
+| `fix` | `false` | Open a pull request that fixes the affected lines |
+| `anthropic-api-key` | empty | Your Anthropic API key, needed for `fix` |
+| `test-command` | empty | Must pass after the fix before a pull request opens, such as `npm test` |
+| `model` | `claude-opus-5-5` | Claude model that writes the fix |
 
 ## How it works
 
@@ -203,7 +221,7 @@ match. Details are in the [providers README](packages/providers/README.md).
 - [x] Watch repos and re-check them when Stripe ships a new version
 - [x] Watch repos from the website, with a GitHub Action and email alerts
 - [x] Slack alerts
-- [ ] Pull requests with a tested fix, never pushed to your default branch
+- [x] Pull requests with a tested fix, never pushed to your default branch
 - [ ] OpenAI and Twilio
 
 ## Working on Driftwatch
@@ -215,6 +233,7 @@ match. Details are in the [providers README](packages/providers/README.md).
 | [`packages/core`](packages/core) | Matches the two, and the `driftwatch` command |
 | [`packages/db`](packages/db) | The database: accounts, watched repos, check history |
 | [`packages/auth`](packages/auth) | Sign up, log in and sessions |
+| [`packages/fix`](packages/fix) | Writes and verifies fixes for fix pull requests |
 | [`packages/watch`](packages/watch) | Repos watched from the website: tokens, reports, email and Slack alerts |
 | [`apps/worker`](apps/worker) | Re-checks watched repos after a Stripe release |
 | [`apps/web`](apps/web) | The website: landing page, accounts, watched repos |
