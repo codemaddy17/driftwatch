@@ -12,6 +12,7 @@ const finding = (over: Partial<StoredFinding> = {}): StoredFinding => ({
 });
 
 const report = (over: Partial<NewReport> = {}): NewReport => ({
+  provider: "stripe",
   fromTag: "v1",
   toTag: "v2",
   upstreamChanges: 3,
@@ -39,12 +40,13 @@ describe("watches", () => {
     const before = await store.listWatches(ada);
     expect(before).toHaveLength(1);
     expect(before[0]).toMatchObject({ id: mine.id, userId: ada, name: "acme/shop" });
-    expect(before[0]!.last).toBeUndefined();
+    expect(before[0]!.reports).toEqual([]);
 
     await store.saveReport(mine.id, report());
     const [after] = await store.listWatches(ada);
-    expect(after!.last).toMatchObject(report());
-    expect(after!.last!.createdAt).toBeInstanceOf(Date);
+    expect(after!.reports).toHaveLength(1);
+    expect(after!.reports[0]).toMatchObject(report());
+    expect(after!.reports[0]!.createdAt).toBeInstanceOf(Date);
     expect(await store.countWatches(ada)).toBe(1);
   });
 
@@ -60,7 +62,7 @@ describe("watches", () => {
     expect(await store.removeWatch(bob, w.id)).toBe(false);
     expect(await store.removeWatch(ada, w.id)).toBe(true);
     expect(await store.watchForToken("hash-a")).toBeUndefined();
-    expect(await store.lastReport(w.id)).toBeUndefined();
+    expect(await store.lastReport(w.id, "stripe")).toBeUndefined();
   });
 
   it("deleting the user deletes their watches", async () => {
@@ -86,11 +88,23 @@ describe("watches", () => {
     expect(await store.slackWebhook(ada)).toBeUndefined();
   });
 
+  it("keeps the newest report per provider", async () => {
+    const w = await store.addWatch(ada, "acme/shop", "hash-a");
+    await store.saveReport(w.id, report({ provider: "stripe", toTag: "v2" }));
+    await store.saveReport(w.id, report({ provider: "openai", fromTag: "6.0.0", toTag: "7.0.0" }));
+    await store.saveReport(w.id, report({ provider: "stripe", toTag: "v3" }));
+    expect(await store.lastReport(w.id, "stripe")).toMatchObject({ toTag: "v3" });
+    expect(await store.lastReport(w.id, "openai")).toMatchObject({ toTag: "7.0.0" });
+    expect(await store.lastReport(w.id, "twilio")).toBeUndefined();
+    const [listed] = await store.listWatches(ada);
+    expect(listed!.reports.map((r) => `${r.provider} ${r.toTag}`)).toEqual(["openai 7.0.0", "stripe v3"]);
+  });
+
   it("lastReport returns the newest of several", async () => {
     const w = await store.addWatch(ada, "acme/shop", "hash-a");
     await store.saveReport(w.id, report({ toTag: "v2" }));
     await store.saveReport(w.id, report({ toTag: "v3", findings: [] }));
-    expect(await store.lastReport(w.id)).toMatchObject({ toTag: "v3", findings: [] });
+    expect(await store.lastReport(w.id, "stripe")).toMatchObject({ toTag: "v3", findings: [] });
   });
 });
 

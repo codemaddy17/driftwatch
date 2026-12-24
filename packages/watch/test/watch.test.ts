@@ -69,7 +69,7 @@ describe("watches", () => {
   it("refuses a malformed report and saves nothing", async () => {
     const { token, watch } = await add();
     expect(await watches.ingest(token, { ...checkJson(), to: {} })).toMatchObject({ ok: false, status: 400 });
-    expect(await store.lastReport(watch.id)).toBeUndefined();
+    expect(await store.lastReport(watch.id, "stripe")).toBeUndefined();
   });
 
   it("emails the owner about breakage the first time it's reported", async () => {
@@ -101,7 +101,7 @@ describe("watches", () => {
     await watches.ingest(token, checkJson([finding()]));
     expect(await watches.ingest(token, checkJson([]))).toMatchObject({ ok: true, newFindings: 0, total: 0 });
     expect(sent).toHaveLength(1);
-    expect((await store.lastReport(watch.id))!.findings).toEqual([]);
+    expect((await store.lastReport(watch.id, "stripe"))!.findings).toEqual([]);
   });
 
   it("accepts 30 reports an hour per watch", async () => {
@@ -116,7 +116,7 @@ describe("watches", () => {
     const { token, watch } = await add();
     failSend = true;
     expect(await watches.ingest(token, checkJson())).toMatchObject({ ok: true, newFindings: 1 });
-    expect(await store.lastReport(watch.id)).toBeDefined();
+    expect(await store.lastReport(watch.id, "stripe")).toBeDefined();
   });
 
   it("stops accepting a removed watch's token", async () => {
@@ -131,11 +131,28 @@ describe("watches", () => {
     expect(await watches.list(ada)).toHaveLength(1);
   });
 
-  it("lists the user's watches with their last report", async () => {
+  it("lists the user's watches with their latest report per provider", async () => {
     const { token } = await add();
     await watches.ingest(token, checkJson());
     const [w] = await watches.list(ada);
-    expect(w).toMatchObject({ name: "acme/shop", last: { toTag: "v2608" } });
+    expect(w).toMatchObject({ name: "acme/shop", reports: [{ provider: "stripe", toTag: "v2608" }] });
+  });
+
+  it("tracks breakage per provider, and names the provider in the email", async () => {
+    const { token } = await add();
+    await watches.ingest(token, checkJson([finding([{ file: "a.ts", line: 7, column: 1 }])]));
+    const openaiReport = {
+      ...checkJson([finding([{ file: "a.ts", line: 7, column: 1 }])]),
+      provider: "openai",
+      from: { tag: "6.49.0", version: "6.49.0" },
+      to: { tag: "7.82.1", version: "7.82.1" },
+    };
+    // The same file and change, but for another provider, is new to the owner.
+    expect(await watches.ingest(token, openaiReport)).toMatchObject({ ok: true, newFindings: 1 });
+    expect(sent).toHaveLength(2);
+    expect(sent[1]!.subject).toBe("Driftwatch: 1 new line breaks in acme/shop");
+    expect(sent[1]!.text).toContain("OpenAI 6.49.0 -> 7.82.1");
+    expect(sent[0]!.text).toContain("Stripe v1442 -> v2608");
   });
 
   describe("Slack", () => {

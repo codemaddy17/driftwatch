@@ -7,7 +7,12 @@ type Obj = Record<string, unknown>;
 
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const isCount = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
-const isTag = (v: unknown): v is string => typeof v === "string" && /^v\d+$/.test(v);
+/** Providers Driftwatch checks, and what their versions look like: Stripe spec tags, SDK versions otherwise. */
+export const PROVIDERS: Record<string, { name: string; version: RegExp }> = {
+  stripe: { name: "Stripe", version: /^v\d+$/ },
+  openai: { name: "OpenAI", version: /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,40})?$/ },
+  twilio: { name: "Twilio", version: /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,40})?$/ },
+};
 const text = (v: unknown): string | undefined => (typeof v === "string" ? v.slice(0, MAX_TEXT) : undefined);
 
 /**
@@ -18,6 +23,11 @@ const text = (v: unknown): string | undefined => (typeof v === "string" ? v.slic
 export function parseReport(body: unknown): NewReport | undefined {
   if (!isObj(body) || !isObj(body.from) || !isObj(body.to)) return undefined;
   const { from, to, upstreamChanges, sitesScanned, unresolvedImports, findings } = body;
+  // Reports from before OpenAI and Twilio support have no provider: they're Stripe's.
+  const provider = body.provider === undefined ? "stripe" : body.provider;
+  const known = typeof provider === "string" ? PROVIDERS[provider] : undefined;
+  if (!known || typeof provider !== "string") return undefined;
+  const isTag = (v: unknown): v is string => typeof v === "string" && known.version.test(v);
   if (!isTag(from.tag) || !isTag(to.tag)) return undefined;
   if (!isCount(upstreamChanges) || !isCount(sitesScanned)) return undefined;
   if (!Array.isArray(unresolvedImports) || !Array.isArray(findings)) return undefined;
@@ -39,6 +49,7 @@ export function parseReport(body: unknown): NewReport | undefined {
   }
 
   return {
+    provider,
     fromTag: from.tag,
     toTag: to.tag,
     upstreamChanges,

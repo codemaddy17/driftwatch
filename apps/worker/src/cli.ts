@@ -105,7 +105,7 @@ async function main(argv: string[]): Promise<number> {
 
 async function pass(force: boolean): Promise<number> {
   const reports = await withStore((store) =>
-    runChecks({ store, force, latestTag: latestStripeTag, check: (repo, { to }) => check(repo, { to }) }),
+    runChecks({ store, force, latestTag: latestStripeTag, check: (repo, { to }) => check(repo, { provider: "stripe", to }) }),
   );
   if (reports.length === 0) console.log("Not watching any repos. Add one with: watch add <path>");
   for (const r of reports) console.log(render(r));
