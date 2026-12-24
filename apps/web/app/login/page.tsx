@@ -13,7 +13,10 @@ export default async function LogInPage() {
   if (await currentUser()) redirect("/account");
   return (
     <AccountShell title="Back on watch.">
-      <AuthForm action={logIn} submit="Log in" />
+      <AuthForm action={logIn} submit="Log in" email password="current" />
+      <p className={s.other}>
+        <Link href="/forgot">Forgot your password?</Link>
+      </p>
       <p className={s.other}>
         New here? <Link href="/signup">Sign up</Link>
       </p>

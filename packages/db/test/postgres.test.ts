@@ -32,12 +32,12 @@ describe("store on a Postgres server", () => {
       unresolved: 0,
       findings: [{ kind: "field_removed", symbol: "A.b", detail: "gone", file: "a.ts", line: 1, column: 1 }],
     });
-    await first.createUser("ada@example.com", "hash");
+    const { id } = await first.setPassword("ada@example.com", "hash");
     await first.close();
 
     const second = await openStore(url);
     expect((await second.lastOkRun(repo.id))?.findings).toHaveLength(1);
-    expect(await second.createUser("ada@example.com", "other")).toBeUndefined();
+    expect((await second.setPassword("ada@example.com", "other")).id).toBe(id);
     await second.close();
   });
 

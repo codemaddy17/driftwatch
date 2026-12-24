@@ -38,6 +38,16 @@ export const SCHEMA = `
     user_id    integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at timestamptz NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS email_tokens (
+    token_hash text PRIMARY KEY,
+    email      text NOT NULL,
+    expires_at timestamptz NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS attempts (
+    key text NOT NULL,
+    at  timestamptz NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS attempts_by_key ON attempts (key, at);
   CREATE INDEX IF NOT EXISTS runs_by_repo ON runs (repo_id, id DESC);
   CREATE INDEX IF NOT EXISTS findings_by_run ON findings (run_id);
 `;

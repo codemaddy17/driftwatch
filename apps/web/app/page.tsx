@@ -105,6 +105,7 @@ export default function Home() {
       <footer className={s.footer}>
         <p>Open source under the MIT license. Not affiliated with Stripe.</p>
         <a href={`${REPO}#roadmap`}>Roadmap</a>
+        <a href="/privacy">Privacy</a>
       </footer>
     </>
   );
